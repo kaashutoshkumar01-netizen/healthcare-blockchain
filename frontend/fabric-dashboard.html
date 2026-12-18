@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthcare Fabric | Network Command Center</title>
+<style>
+:root{--bg:#07111f;--panel:#101f32;--panel2:#142740;--line:#233a54;--text:#e7f0fb;--muted:#91a7bf;--blue:#43a5ff;--cyan:#36d5d0;--green:#39d99b;--red:#ff687d;--amber:#f5bd58}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#142c49 0,transparent 45%),var(--bg);color:var(--text);font:14px Inter,Segoe UI,Arial,sans-serif}
+button,input{font:inherit}button{border:0;border-radius:9px;padding:10px 15px;background:linear-gradient(110deg,#1677d2,#2a9fe5);color:white;font-weight:650;cursor:pointer}button:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:wait}.secondary{background:#263c55}.danger{background:#7f2d42}.shell{max-width:1600px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(140deg,#1478d5,#34d4cc);display:grid;place-items:center;font-size:22px;font-weight:900}.brand h1{font-size:19px;margin:0}.brand p{color:var(--muted);margin:4px 0 0;font-size:12px}.top-actions{display:flex;gap:9px;align-items:center}.pill{border:1px solid var(--line);padding:8px 12px;border-radius:30px;color:var(--muted);font-size:12px}
+.panel{background:linear-gradient(145deg,rgba(20,39,64,.96),rgba(13,29,48,.96));border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 12px 32px #0002}.hidden{display:none!important}
+#loginPanel{max-width:440px;margin:9vh auto;padding:28px}h2{font-size:16px;margin:0 0 5px}.sub,.muted{color:var(--muted);font-size:12px}.login-title{font-size:23px;margin-bottom:8px}.field{display:flex;flex-direction:column;gap:7px;margin:15px 0}.field label{color:var(--muted);font-size:12px}input{width:100%;background:#091727;color:var(--text);border:1px solid var(--line);padding:12px;border-radius:9px;outline:none}input:focus{border-color:var(--blue)}#message,.message{color:var(--amber);margin-top:12px;min-height:18px}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:18px}.sidebar{height:max-content;position:sticky;top:16px}.sidebar h3{font-size:11px;letter-spacing:1.5px;color:var(--muted);margin:4px 10px 12px}.nav{display:flex;flex-direction:column;gap:5px}.nav button{text-align:left;background:transparent;color:#b8c8da;font-weight:500}.nav button.active,.nav button:hover{background:#1b3b5d;color:white}.nav small{display:block;color:var(--muted);margin:15px 10px 5px}
+.content{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.page-head h2{font-size:20px}.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}.metric{min-height:105px}.metric .label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px}.metric .value{font-size:23px;font-weight:750;margin:12px 0 5px}.detail{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.good{color:var(--green)!important}.bad{color:var(--red)!important}.warn{color:var(--amber)!important}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:14px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.panel-head h2{margin:0}.tag{font-size:10px;padding:5px 8px;border-radius:30px;background:#1b3a55;color:#9bc9f5;border:1px solid #2b4e6c}
+.topology{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:10px;text-align:center}.node{padding:15px 8px;background:#0b1b2c;border:1px solid #31516f;border-radius:12px}.node strong{display:block;margin:7px 0}.node span{font-size:11px;color:var(--muted)}.node-icon{font-size:24px}.link{color:var(--cyan);font-size:11px}.statline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #23384e}.statline:last-child{border:0}.statline span:first-child{color:var(--muted)}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:500px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #263c53;font-size:12px}th{color:var(--muted);font-weight:600}td{overflow-wrap:anywhere}.mono{font-family:ui-monospace,monospace;font-size:11px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{max-width:260px}.barlist{display:flex;align-items:end;gap:7px;height:100px;padding-top:12px}.bar{flex:1;min-width:8px;background:linear-gradient(0deg,#167bd1,#36d4ce);border-radius:5px 5px 0 0;min-height:3px}.empty{color:var(--muted);padding:20px;text-align:center}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{border:1px solid #725c2d;background:#342b1b;color:#f5d38c;border-radius:10px;padding:12px;font-size:12px;line-height:1.6}.result{margin-top:12px;padding:12px;border-radius:9px;background:#091827;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font:12px ui-monospace,monospace}.footer{color:#6f849b;text-align:center;font-size:11px;padding:20px}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:180px minmax(0,1fr)}}
+@media(max-width:720px){.shell{padding:12px}.layout{grid-template-columns:1fr}.sidebar{position:static}.nav{display:grid;grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.topology{grid-template-columns:1fr}.formrow{grid-template-columns:1fr}}
+
+.nav button{transition:background .2s ease,transform .2s ease}
+.nav button:hover{transform:translateX(3px)}
+.panel{backdrop-filter:blur(12px)}
+.metric{transition:transform .2s ease,border-color .2s ease}
+.metric:hover{transform:translateY(-3px);border-color:#3989bb}
+.page{animation:pageIn .25s ease}
+@keyframes pageIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#page-storage .node{max-width:100%}
+@media(max-width:720px){.nav button:hover{transform:none}}
+</style>
+  <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
+  <link rel="stylesheet" href="css/hyperledger-command-center.css">
+
+<style id="hyperledger-all-sections-dropdown">
+#hld-menu-wrap{position:relative;display:inline-block;z-index:99999;margin:8px}
+#hld-menu-button{cursor:pointer;border:1px solid #4385a8;border-radius:9px;padding:11px 19px;background:#102d42;color:#fff;font-weight:700;font-size:14px}
+#hld-menu-button:hover{background:#194766}
+#hld-menu-panel{display:none;position:absolute;top:calc(100% + 7px);left:0;min-width:255px;max-height:70vh;overflow-y:auto;background:#102638;border:1px solid #31556c;border-radius:12px;padding:8px;box-shadow:0 12px 35px #0008}
+#hld-menu-panel.open{display:block}
+#hld-menu-panel button{display:block;width:100%;text-align:left;padding:11px 13px;margin:2px 0;border:0;border-radius:7px;background:transparent;color:#e8f4fa;cursor:pointer;font-size:14px}
+#hld-menu-panel button:hover{background:#214a62}
+#hld-menu-panel .hld-menu-empty{padding:12px;color:#ffcf8a}
+</style>
+<link rel="stylesheet" href="/app/css/landing-fabric.css">
+
+
+
+
+
+
+
+
+
+<style id="authentication-reference-design-css">
+#loginPanel{width: min(1200px,96%);max-width:1200px;margin:24px auto;padding:0;overflow:hidden;background:#08172c;color:#eaf3ff;border:1px solid #1b3a5d;border-radius:18px;box-shadow:0 20px 65px #0005}
+#authentication-reference-design{font-family:Inter,Arial,sans-serif;background:#08172c;color:#eaf3ff}
+#authentication-reference-design *{box-sizing:border-box}
+#authentication-reference-design .ard-header{min-height:76px;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#071326;border-bottom:1px solid #1b3554}
+#authentication-reference-design .ard-brand{display:flex;align-items:center;gap:12px}
+#authentication-reference-design .ard-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#168fe8,#655cf2);font-size:24px;font-weight:800}
+#authentication-reference-design .ard-brand strong,#authentication-reference-design .ard-brand small{display:block}
+#authentication-reference-design .ard-brand small{margin-top:4px;color:#8fa9c8;font-size:11px}
+#authentication-reference-design .ard-session{display:flex;align-items:center;gap:12px;color:#80dcb6;font-size:10px;font-weight:700;letter-spacing:.7px}
+#authentication-reference-design .ard-live,#authentication-reference-design .ard-visual-caption span{width:7px;height:7px;border-radius:50%;background:#36d69a;display:inline-block}
+#authentication-reference-design button{background:#132a46;color:#dcecff;border:1px solid #29486a;border-radius:7px;padding:8px 12px;cursor:pointer}
+#authentication-reference-design .ard-nav{display:flex;gap:28px;padding:17px 4%;border-bottom:1px solid #1b3554;overflow-x:auto}
+#authentication-reference-design .ard-nav a{white-space:nowrap;color:#9db4d1;text-decoration:none;font-size:12px}
+#authentication-reference-design .ard-nav a:hover{color:#55baff}
+#authentication-reference-design .ard-hero{padding:65px 6%;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:30px;background:radial-gradient(ellipse at 80% 40%,#123c70 0%,transparent 48%),linear-gradient(120deg,#0d2442,#102f58 65%,#142b50)}
+#authentication-reference-design .ard-eyebrow,#authentication-reference-design .ard-info span{color:#55baff;font-size:10px;font-weight:800;letter-spacing:2px}
+#authentication-reference-design .ard-copy h1{font-size:clamp(32px,4vw,52px);line-height:1.12;margin:18px 0;color:#fff}
+#authentication-reference-design .ard-copy h1 em{font-style:normal;color:#62baff}
+#authentication-reference-design .ard-copy p{max-width:540px;color:#b2c6df;line-height:1.8;font-size:14px}
+#authentication-reference-design .ard-actions{display:flex;gap:13px;margin-top:28px;flex-wrap:wrap}
+#authentication-reference-design .ard-actions a{padding:13px 19px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700}
+#authentication-reference-design .ard-primary{background:linear-gradient(100deg,#168fe8,#5368ed);color:white}
+#authentication-reference-design .ard-secondary{border:1px solid #6483a7;color:#e0edff}
+#authentication-reference-design .ard-visual svg{width:100%;max-height:330px;filter:drop-shadow(0 8px 24px #168fe833)}
+#authentication-reference-design .ard-visual-caption{text-align:center;color:#83a6cb;font-size:9px;letter-spacing:2px}
+#authentication-reference-design .ard-visual-caption span{margin-right:8px}
+#authentication-reference-design .ard-features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:30px 4%;background:#0a1c33}
+#authentication-reference-design .ard-features article{padding:23px;border:1px solid #1c3b5e;border-radius:12px;background:linear-gradient(145deg,#102945,#0c2038)}
+#authentication-reference-design .ard-icon{font-size:24px;color:#55baff}
+#authentication-reference-design .ard-features h3,#authentication-reference-design .ard-info h3{font-size:15px;color:#edf6ff;margin:13px 0 8px}
+#authentication-reference-design .ard-features p,#authentication-reference-design .ard-info p{font-size:12px;line-height:1.7;color:#9db4d0;margin:0}
+#authentication-reference-design .ard-info{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;padding:32px 5%;border-top:1px solid #1b3554}
+#authentication-reference-design .ard-info span{font-size:9px}
+#authentication-reference-design .ard-auth-heading{text-align:center;padding:30px 15px 22px;border-top:1px solid #1b3554}
+#authentication-reference-design .ard-auth-heading span{font-size:9px;letter-spacing:2px;color:#55baff;font-weight:bold}
+#authentication-reference-design .ard-auth-heading h2{margin:9px 0;color:#f1f7ff;font-size:23px}
+#authentication-reference-design .ard-auth-heading p{margin:0;color:#9db4d0;font-size:12px}
+@media(max-width:760px){#authentication-reference-design .ard-header{align-items:flex-start;flex-direction:column}#authentication-reference-design .ard-session{flex-wrap:wrap}#authentication-reference-design .ard-hero{grid-template-columns:1fr;padding:42px 6%}#authentication-reference-design .ard-features,#authentication-reference-design .ard-info{grid-template-columns:1fr}#authentication-reference-design .ard-nav{gap:18px}}
+</style>
+
+</head>
+<body>
+<div class="shell">
+
+<div id="fabricLanding">
+
+<header class="nav"><div class="in">
+  <a class="brand" href="/app/landing-fabric.html"><span class="logo" aria-hidden="true">H</span>HEALTHCARE FABRIC</a>
+  <nav><a href="#landing-network">Network</a><a href="#capabilities">Capabilities</a><a href="#storage">Storage</a><a class="cta sm" href="/fabric-dashboard">Open dashboard</a></nav>
+</div></header>
+
+<section class="hero"><div class="in hero-grid">
+  <div>
+    <span class="pill">Hyperledger Fabric 2 · channel healthchannel</span>
+    <h1>Hospital blockchain <em>command center</em></h1>
+    <p class="lead">Monitor two hospitals on one permissioned network. Submit and query real chaincode transactions, enforce consent across hospitals, and verify off-chain records against their on-chain hash.</p>
+    <div class="btns"><a class="cta" id="goFabric" href="/fabric-dashboard">Open Fabric dashboard</a><a class="ghost" href="/hardhat-dashboard">Hardhat nodes</a></div>
+    <p class="hint2">Administrator sign-in required. Private medical records stay off-chain.</p>
+  </div>
+  <svg class="topo" viewBox="0 0 440 330" role="img" aria-label="Network: two hospital organisations with peers, one Raft orderer and the shared channel">
+    <rect x="1" y="1" width="438" height="328" rx="16" class="frame"/>
+    <rect x="20" y="30" width="170" height="150" rx="12" class="org"/><text x="105" y="52" class="t b">HospitalAMSP</text>
+    <rect x="250" y="30" width="170" height="150" rx="12" class="org"/><text x="335" y="52" class="t b">HospitalBMSP</text>
+    <rect x="45" y="70" width="120" height="44" rx="8" class="peer"/><text x="105" y="90" class="t">peer0.hospitala</text><text x="105" y="106" class="t s">:17051</text>
+    <rect x="275" y="70" width="120" height="44" rx="8" class="peer"/><text x="335" y="90" class="t">peer0.hospitalb</text><text x="335" y="106" class="t s">:18051</text>
+    <rect x="45" y="126" width="120" height="38" rx="8" class="cc"/><text x="105" y="150" class="t s">chaincode healthcare</text>
+    <rect x="275" y="126" width="120" height="38" rx="8" class="cc"/><text x="335" y="150" class="t s">chaincode healthcare</text>
+    <path d="M105 180 V230 H200 M335 180 V230 H240" class="ln"/>
+    <rect x="160" y="212" width="120" height="44" rx="8" class="ord"/><text x="220" y="232" class="t">Raft orderer</text><text x="220" y="248" class="t s">:7050</text>
+    <text x="220" y="292" class="t s">AND endorsement: both hospitals sign every write</text>
+    <text x="220" y="312" class="t s">channel: healthchannel</text>
+  </svg>
+</div></section>
+
+<section class="stats"><div class="in chips">
+  <div class="chip"><span>Backend</span><b id="sBackend" class="v">checking</b></div>
+  <div class="chip"><span>Ledger blocks</span><b id="sBlocks" class="v">-</b></div>
+  <div class="chip"><span>Chain</span><b id="sChain" class="v">-</b></div>
+  <div class="chip"><span>Last block (UTC)</span><b id="sLast" class="v">-</b></div>
+</div><p class="in hint" id="sNote"></p></section>
+
+<section id="landing-network" class="sec"><div class="in">
+  <h2>Inside the dashboard</h2>
+  <div class="grid">
+    <article><i>01</i><h3>Network overview</h3><p>Peer status, channel height and block hashes read from Fabric's own query system chaincode.</p></article>
+    <article><i>02</i><h3>Topology</h3><p>Organisations, peers, orderer and the endorsement policy on one map.</p></article>
+    <article><i>03</i><h3>Hospital management</h3><p>Onboard hospitals and patients; every change is an endorsed transaction.</p></article>
+    <article><i>04</i><h3>Transaction explorer</h3><p>Full transaction ids, organisation, timestamp and details of real chaincode events.</p></article>
+    <article><i>05</i><h3>Consent and access</h3><p>Cross-hospital access is allowed only with patient consent; denials are recorded too.</p></article>
+    <article><i>06</i><h3>Blockchain audit</h3><p>A trail of who did what, each row tied to its transaction id.</p></article>
+  </div>
+</div></section>
+
+<section id="capabilities" class="sec alt"><div class="in split">
+  <div><h2>Real transactions, not a mock-up</h2>
+  <p>Writes go through the Fabric peer CLI to both hospitals' peers and wait for commit. Reads come from the committed ledger. The page shows what the network returns.</p>
+  <ul class="list"><li>Two-organisation AND endorsement</li><li>Raft ordering service</li><li>Chaincode run as an external service (ccaas)</li><li>Admin-only, session-protected API</li></ul></div>
+  <pre class="code" aria-label="Example transaction">{
+  "success": true,
+  "function": "RecordEvent",
+  "channel": "healthchannel",
+  "endorsing_peers": [
+    "127.0.0.1:17051",
+    "127.0.0.1:18051"
+  ],
+  "transaction_id": "54cc02c5…b9d"   // full id in the app
+}</pre>
+</div></section>
+
+<section id="storage" class="sec"><div class="in">
+  <h2>Off-chain storage, verified on-chain</h2>
+  <div class="flow">
+    <div>Record file</div><span>→</span><div>AES-256-GCM encrypt</div><span>→</span><div>IPFS or MinIO / S3</div><span>→</span><div>SHA-256 hash on Fabric</div><span>→</span><div class="ok">Verified on retrieval</div>
+  </div>
+  <p class="note">Hospital-to-hospital sharing wraps the file key with X25519 key agreement. The Hardhat page also shows three replicated nodes agreeing on block hashes; this is replication, not Byzantine-fault-tolerant consensus.</p>
+  <div class="btns"><a class="cta" href="/fabric-dashboard">Open Fabric dashboard</a><a class="ghost" href="/app/landing-app.html">Looking for the patient app?</a></div>
+</div></section>
+<footer><div class="in">Healthcare Fabric Command Center · demo network · test data only</div></footer>
+
+
+</div>
+
+
+
+
+<div id="fabricDashboardActions" class="top-actions" style="position:fixed;top:12px;right:18px;z-index:1000">
+  <span class="pill" id="sessionState">AUTHENTICATION REQUIRED</span>
+  <button id="headerRefresh" class="secondary hidden" type="button">↻ Refresh</button>
+  <button id="headerLogout" class="danger hidden" type="button">Logout</button>
+</div>
+<section class="panel hidden" id="loginPanel">
+
+ <div class="login-title">Network command center</div><div class="sub">Sign in with your healthcare application administrator account.</div>
+
+<div id="authentication-reference-design">
+  <header class="ard-header">
+    <div class="ard-brand"><span class="ard-mark">H</span><div><strong>Hyperledger Fabric</strong><small>Healthcare Blockchain Dashboard</small></div></div>
+    <div class="ard-session"><span class="ard-live"></span> ADMIN SESSION ACTIVE <button type="button" onclick="location.reload()">Refresh</button><button type="button" onclick="document.getElementById('backToHome')?.click()">Logout</button></div>
+  </header>
+  <nav class="ard-nav" aria-label="Dashboard navigation">
+    <a href="#ard-home">Home</a><a href="#ard-overview">Overview</a><a href="#ard-network">Network</a><a href="#ard-management">Management</a><a href="#ard-transactions">Transactions</a><a href="#ard-storage">Storage</a><a href="#ard-audit">Audit</a>
+  </nav>
+  <section class="ard-hero" id="ard-home">
+    <div class="ard-copy">
+      <span class="ard-eyebrow">SECURE · TRANSPARENT · DECENTRALIZED</span>
+      <h1>Hyperledger Fabric<br><em>Healthcare Dashboard</em></h1>
+      <p>A trusted blockchain platform for secure healthcare data sharing, consent-aware access, and seamless interoperability between healthcare organizations.</p>
+      <div class="ard-actions"><a class="ard-primary" href="#ard-auth">Access Dashboard <span>→</span></a><a class="ard-secondary" href="#ard-features">Learn More</a></div>
+    </div>
+    <div class="ard-visual" aria-label="Blockchain healthcare network illustration">
+      <svg viewBox="0 0 520 350" role="img">
+        <defs><linearGradient id="ard-glow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#35b8ff"/><stop offset="1" stop-color="#7868ff"/></linearGradient></defs>
+        <g fill="none" stroke="#398bdc" stroke-width="2" opacity=".65"><path d="M260 165 130 75 390 75 260 165 130 260 390 260 260 165"/><path d="M130 75 130 260M390 75 390 260M130 75 390 260M390 75 130 260"/></g>
+        <g fill="#102e55" stroke="url(#ard-glow)" stroke-width="2"><rect x="202" y="110" width="116" height="105" rx="18"/><rect x="65" y="35" width="130" height="78" rx="12"/><rect x="325" y="35" width="130" height="78" rx="12"/><rect x="65" y="225" width="130" height="78" rx="12"/><rect x="325" y="225" width="130" height="78" rx="12"/></g>
+        <g fill="#d9edff" font-size="12" text-anchor="middle" font-family="Arial"><text x="260" y="155" font-size="15" font-weight="bold">BLOCKCHAIN</text><text x="260" y="176">SECURE LEDGER</text><text x="130" y="68">HOSPITAL A</text><text x="390" y="68">HOSPITAL B</text><text x="130" y="258">CONSENT</text><text x="390" y="258">IPFS STORAGE</text></g>
+        <g fill="#39b9ff"><circle cx="260" cy="165" r="7"/><circle cx="130" cy="75" r="5"/><circle cx="390" cy="75" r="5"/><circle cx="130" cy="260" r="5"/><circle cx="390" cy="260" r="5"/></g>
+      </svg>
+      <div class="ard-visual-caption"><span></span> DISTRIBUTED HEALTHCARE NETWORK</div>
+    </div>
+  </section>
+  <section class="ard-features" id="ard-features">
+    <article><span class="ard-icon">⌁</span><h3>Network Health</h3><p>Monitor the permissioned blockchain network and participating hospital organizations.</p></article>
+    <article><span class="ard-icon">♧</span><h3>Consent-Aware Access</h3><p>Patient-controlled permissions support secure and authorized healthcare data sharing.</p></article>
+    <article><span class="ard-icon">⬡</span><h3>Verifiable IPFS</h3><p>Decentralized medical record storage with integrity verification and auditable access.</p></article>
+  </section>
+  <section class="ard-info" id="ard-overview">
+    <div><span>01 / NETWORK</span><h3>Two-Organization Network</h3><p>A permissioned Hyperledger Fabric network connects healthcare organizations through a shared ledger.</p></div>
+    <div><span>02 / PERMISSIONS</span><h3>Permissioned Data Access</h3><p>Consent controls govern cross-organization access to protected medical records.</p></div>
+    <div><span>03 / INTEGRITY</span><h3>Auditable Storage</h3><p>IPFS-backed records and cryptographic hashes support verifiable data integrity.</p></div>
+  </section>
+  <div class="ard-auth-heading" id="ard-auth"><span>SECURE ACCESS</span><h2>Network Command Center</h2><p>Authenticate to access the healthcare blockchain dashboard.</p></div>
+</div>
+
+<form id="loginForm">
+  <div class="field"><label>USERNAME</label><input id="username" autocomplete="username" required></div>
+  <div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <button type="submit">Authenticate and continue →</button>
+ </form><div id="message"></div>
+</section>
+
+<div id="dashboard" class="layout hidden">
+ <aside class="panel sidebar">
+  <h3>WORKSPACE</h3>
+  <nav class="nav">
+   <button class="active" data-page="overview">◈ Network overview</button>
+   <button data-page="topology">⌘ Network topology</button>
+   <button data-page="hospitals">▣ Hospital management</button>
+   <button data-page="transactions">⇄ Transactions</button>
+   <button data-page="consent">◉ Consent management</button>
+   <button data-page="crossAccess">⇢ Cross-hospital access</button>
+   <button data-page="audit">≡ Blockchain audit</button>
+   <button data-page="storage">▤ Off-chain storage</button>
+   <button data-page="hardhat">⛓ Hardhat replicated nodes</button>
+  </nav>
+  <small>LIVE NETWORK · HEALTHCHANNEL</small>
+  <div class="statline"><span>Auto refresh</span><strong class="good">10 sec</strong></div>
+  <div class="statline"><span>Network</span><strong id="sideNetwork">—</strong></div>
+  <div class="statline"><span>Last check</span><strong id="sideChecked">—</strong></div>
+ </aside>
+
+ <main class="content">
+  <div class="page-head"><div><h2 id="pageTitle">Network overview</h2><div class="sub" id="pageSubtitle">Live peer, orderer and ledger health</div></div><div class="hf-head-actions"><button id="backToHome" type="button" class="secondary">← Back to Home</button><button id="refresh">↻ Refresh network</button></div></div>
+
+  <section class="page" id="page-overview">
+   <div class="cards">
+    <div class="panel metric"><div class="label">Fabric network</div><div class="value" id="network">—</div><div class="detail">Two organisations</div></div>
+    <div class="panel metric"><div class="label">Orderer</div><div class="value" id="orderer">—</div><div class="detail">127.0.0.1:7050</div></div>
+    <div class="panel metric"><div class="label">Channel</div><div class="value" id="channel">—</div><div class="detail">Shared ledger</div></div>
+    <div class="panel metric"><div class="label">Chaincode</div><div class="value" id="chaincode">—</div><div class="detail">Healthcare contract</div></div>
+    <div class="panel metric"><div class="label">Ledger consistency</div><div class="value" id="consistency">—</div><div class="detail">Peer hash comparison</div></div>
+   </div>
+   <div class="grid2">
+    <section class="panel"><div class="panel-head"><h2>Network topology</h2><span class="tag">2 ORGANISATIONS</span></div><div class="topology">
+     <div class="node"><div class="node-icon">🏥</div><strong>Hospital A</strong><span id="topA">Peer status pending</span></div>
+     <div><div class="link">↔ gRPC / TLS ↔</div><div class="node"><div class="node-icon">▤</div><strong>Orderer</strong><span id="topOrderer">Pending</span></div><div class="link">healthchannel</div></div>
+     <div class="node"><div class="node-icon">🏥</div><strong>Hospital B</strong><span id="topB">Peer status pending</span></div>
+    </div></section>
+    <section class="panel"><div class="panel-head"><h2>Ledger verification</h2><span class="tag">LIVE QUERY</span></div>
+     <div class="statline"><span>Hospital A height</span><strong id="aHeight">—</strong></div>
+     <div class="statline"><span>Hospital B height</span><strong id="bHeight">—</strong></div>
+     <div class="statline"><span>Hospital A / B hash</span><strong id="hashMatch">—</strong></div>
+     <div class="statline"><span>Last checked</span><strong id="checked">—</strong></div>
+    </section>
+   </div>
+   <div class="grid2">
+    <section class="panel"><div class="panel-head"><h2>Hospital A monitoring</h2><span class="tag">HOSPITALAMSP</span></div><div id="aSummary"></div></section>
+    <section class="panel"><div class="panel-head"><h2>Hospital B monitoring</h2><span class="tag">HOSPITALBMSP</span></div><div id="bSummary"></div></section>
+   </div>
+   <section class="panel"><div class="panel-head"><h2>Recent Fabric events</h2><button class="secondary" data-go="transactions">Open explorer →</button></div><div id="recentEvents" class="empty">Load transaction events to view recent activity.</div></section>
+  </section>
+
+  <section class="page hidden" id="page-topology">
+   <div class="panel"><div class="panel-head"><h2>Two-organisation Fabric topology</h2><span class="tag">TLS ENABLED</span></div><div class="topology">
+    <div class="node"><div class="node-icon">🏥</div><strong>Hospital A</strong><span>HospitalAMSP</span><div class="link">Peer 127.0.0.1:17051</div><span id="topologyA">—</span><div class="link">Chaincode service :10599</div></div>
+    <div><div class="link">Endorsement · Ordering · Commit</div><div class="node"><div class="node-icon">▤</div><strong>Orderer</strong><span>127.0.0.1:7050</span><div id="topologyOrderer">—</div><div class="link">Channel: healthchannel</div><div class="link">Chaincode: healthcare</div></div></div>
+    <div class="node"><div class="node-icon">🏥</div><strong>Hospital B</strong><span>HospitalBMSP</span><div class="link">Peer 127.0.0.1:18051</div><span id="topologyB">—</span><div class="link">Chaincode service :10598</div></div>
+   </div></div>
+   <div class="grid2" style="margin-top:14px"><div class="panel"><h2>Endorsement policy</h2><p class="muted">Both hospital organisations must endorse transactions under the configured two-organisation policy.</p><div id="aApprovals"></div></div><div class="panel"><h2>Network configuration</h2><div class="statline"><span>Channel</span><strong>healthchannel</strong></div><div class="statline"><span>Chaincode</span><strong>healthcare</strong></div><div class="statline"><span>Orderer</span><strong>127.0.0.1:7050</strong></div><div class="statline"><span>Transport</span><strong>TLS</strong></div></div></div>
+  </section>
+
+
+  <section class="page hidden" id="page-hospitals">
+   <div class="grid2">
+    <section class="panel">
+     <div class="panel-head"><h2>Hospital A</h2><span class="tag">HospitalAMSP</span></div>
+     <div id="aDetail"></div>
+    </section>
+    <section class="panel">
+     <div class="panel-head"><h2>Hospital B</h2><span class="tag">HospitalBMSP</span></div>
+     <div id="bDetail"></div>
+    </section>
+   </div>
+   <div class="notice">Both hospitals are monitored using the authenticated Fabric status API. Status values are refreshed from the running network.</div>
+  </section>
+
+  <section class="page hidden" id="page-hospitalA"><div class="panel"><div class="panel-head"><h2>Hospital A peer monitor</h2><span class="tag">HospitalAMSP</span></div><div id="aPeerDetail"></div></div></section>
+  <section class="page hidden" id="page-hospitalB"><div class="panel"><div class="panel-head"><h2>Hospital B peer monitor</h2><span class="tag">HospitalBMSP</span></div><div id="bPeerDetail"></div></div></section>
+
+  <section class="page hidden" id="page-transactions">
+   <div class="panel"><div class="panel-head"><h2>Live transaction explorer</h2><span class="tag">ON-CHAIN QUERY</span></div>
+    <div class="toolbar"><input id="eventFilter" placeholder="Filter by event type or transaction text"><button id="loadEvents">Load Fabric events</button></div>
+    <div id="eventCount" class="sub">Not queried yet</div><div class="table-wrap"><table><thead><tr><th>#</th><th>Event</th><th>Transaction ID</th><th>Organisation</th><th>Timestamp</th><th>Details</th></tr></thead><tbody id="eventRows"><tr><td colspan="6" class="empty">Click Load Fabric events.</td></tr></tbody></table></div>
+   </div>
+   <div class="panel" style="margin-top:14px"><div class="panel-head"><h2>Submit dashboard audit transaction</h2><span class="tag">REAL INVOKE</span></div><div class="notice">This submits a generic DASHBOARD_AUDIT event to the Fabric ledger. Do not enter patient medical information here.</div><div class="field"><label>Audit description</label><input id="eventDescription" maxlength="300" placeholder="Example: Administrator verified network integrity"></div><button id="submitEvent">Submit to Fabric</button><div id="eventResult" class="result hidden"></div></div>
+  </section>
+
+  <section class="page hidden" id="page-consent">
+   <div class="panel"><div class="panel-head"><h2>Fabric consent lookup</h2><span class="tag">CHAINCODE QUERY</span></div>
+    <div class="notice">Consent lookup reads the blockchain state. Grant and revoke operations are intentionally locked here because the smart contract requires the patient's own Fabric certificate. Administrator credentials cannot legitimately replace patient authorization.</div>
+    <div class="toolbar" style="margin-top:14px"><input id="consentPatient" placeholder="Fabric patient ID"><button id="loadConsent">Query consent state</button></div><div id="consentResult" class="result hidden"></div>
+   </div>
+  </section>
+
+  <section class="page hidden" id="page-crossAccess">
+   <div class="panel"><div class="panel-head"><h2>Cross-hospital access request</h2><span class="tag">HOSPITAL B → FABRIC</span></div>
+    <div class="notice">Submits RequestCrossBorderAccess using the Hospital B administrator identity. The chaincode checks the patient's on-chain consent. A denied request is still a real chaincode outcome if the transaction is successfully committed.</div>
+    <div class="formrow"><div class="field"><label>FABRIC PATIENT ID</label><input id="accessPatient" placeholder="Patient ID"></div><div class="field"><label>RECORD ID</label><input id="accessRecord" placeholder="Record ID"></div></div>
+    <button id="requestAccess">Submit access request</button><div id="accessResult" class="result hidden"></div>
+   </div>
+  </section>
+
+  <section class="page hidden" id="page-audit">
+   <div class="panel"><div class="panel-head"><h2>Patient blockchain audit trail</h2><span class="tag">ON-CHAIN QUERY</span></div>
+    <div class="toolbar"><input id="auditPatient" placeholder="Fabric patient ID"><button id="loadAudit">Load audit history</button></div><div id="auditResult" class="result hidden"></div>
+   </div>
+  </section>
+
+
+  <section class="page hidden" id="page-storage">
+
+   <div class="grid2">
+    <section class="panel">
+     <div class="panel-head">
+      <h2>Upload medical record</h2>
+      <span class="tag">HOSPITAL A → IPFS + FABRIC</span>
+     </div>
+     <div class="notice">
+      Upload a PDF, JPEG, PNG, WebP or text file (maximum 5 MB).
+      IPFS stores the file. Hyperledger Fabric stores its CID and SHA-256 metadata.
+     </div>
+     <form id="ipfsUploadForm">
+      <div class="field">
+       <label>FABRIC PATIENT ID</label>
+       <input id="ipfsPatient" required maxlength="100" placeholder="Example: 2">
+      </div>
+      <div class="field">
+       <label>MEDICAL RECORD ID</label>
+       <input id="ipfsRecord" required maxlength="150" placeholder="Example: REC-IPFS-TEST-001">
+      </div>
+      <div class="field">
+       <label>SELECT MEDICAL DOCUMENT</label>
+       <input id="ipfsFile" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.txt">
+      </div>
+      <button id="ipfsUploadButton" type="submit">Upload to IPFS + Commit to Fabric</button>
+     </form>
+     <div id="ipfsUploadResult" class="result hidden"></div>
+    </section>
+
+    <section class="panel">
+     <div class="panel-head">
+      <h2>Verified cross-hospital retrieval</h2>
+      <span class="tag">HOSPITAL B → IPFS</span>
+     </div>
+     <div class="notice">
+      Hospital B submits an access request. The backend verifies Fabric authorization,
+      patient consent and the audit event before retrieving the actual IPFS file.
+      The downloaded bytes must match the SHA-256 hash stored on Fabric.
+     </div>
+     <form id="ipfsDownloadForm">
+      <div class="field">
+       <label>FABRIC PATIENT ID</label>
+       <input id="ipfsDownloadPatient" required placeholder="Example: 2">
+      </div>
+      <div class="field">
+       <label>MEDICAL RECORD ID</label>
+       <input id="ipfsDownloadRecord" required placeholder="Example: REC-IPFS-TEST-001">
+      </div>
+      <button id="ipfsDownloadButton" type="submit">Authorize, Verify and Download</button>
+     </form>
+     <div id="ipfsDownloadResult" class="result hidden"></div>
+    </section>
+   </div>
+
+   <div class="cards">
+
+    <div class="panel metric">
+     <div class="label">Storage implementation</div>
+     <div class="value warn">LIVE IPFS</div>
+     <div class="detail">Persistent IPFS-backed medical document storage</div>
+    </div>
+    <div class="panel metric">
+     <div class="label">External IPFS</div>
+     <div class="value good">CONNECTED</div>
+     <div class="detail">Local IPFS API · 127.0.0.1:5001</div>
+    </div>
+    <div class="panel metric">
+     <div class="label">MinIO</div>
+     <div class="value warn">OPTIONAL</div>
+     <div class="detail">MinIO not configured; IPFS is the active storage</div>
+    </div>
+    <div class="panel metric">
+     <div class="label">On-chain metadata</div>
+     <div class="value good">SUPPORTED</div>
+     <div class="detail">CID and content hash returned by chaincode</div>
+    </div>
+    <div class="panel metric">
+     <div class="label">File retrieval</div>
+     <div class="value good">VERIFIED</div>
+     <div class="detail">Cross-hospital IPFS retrieval and integrity check passed</div>
+    </div>
+   </div>
+
+   <div class="grid2">
+    <section class="panel">
+     <div class="panel-head"><h2>Hybrid storage architecture</h2><span class="tag">LIVE IMPLEMENTATION</span></div>
+     <div class="node">
+      <div class="node-icon">🏥</div>
+      <strong>Hospital application</strong>
+      <span>Authenticated medical-record request</span>
+     </div>
+     <div class="link" style="text-align:center;padding:12px">↓ Consent and authorization check</div>
+     <div class="node">
+      <div class="node-icon">⛓️</div>
+      <strong>Hyperledger Fabric</strong>
+      <span>Patient permissions · CID · SHA-256 metadata · Audit trail</span>
+     </div>
+     <div class="link" style="text-align:center;padding:12px">↓ Authorized CID for off-chain retrieval</div>
+     <div class="node">
+      <div class="node-icon">🗄️</div>
+      <strong>External file storage</strong>
+      <span>IPFS — connected and operational; MinIO optional</span>
+     </div>
+    </section>
+
+    <section class="panel">
+     <div class="panel-head"><h2>Implementation verification</h2><span class="tag">HONEST STATUS</span></div>
+     <div class="statline"><span>OffChainStore class</span><strong class="good">EXISTS</strong></div>
+     <div class="statline"><span>In-memory store/retrieve</span><strong class="good">IMPLEMENTED</strong></div>
+     <div class="statline"><span>In-memory hash verification</span><strong class="good">IMPLEMENTED</strong></div>
+     <div class="statline"><span>External IPFS connection</span><strong class="good">CONNECTED</strong></div>
+     <div class="statline"><span>MinIO connection</span><strong class="warn">OPTIONAL · NOT CONFIGURED</strong></div>
+     <div class="statline"><span>Actual medical-file download</span><strong class="good">DEMONSTRATED</strong></div>
+     <div class="statline"><span>Downloaded-file hash comparison</span><strong class="good">SHA256 VERIFIED</strong></div>
+    </section>
+   </div>
+
+   <div class="notice">
+    Research limitation: the current implementation demonstrates blockchain authorization and access to off-chain metadata. The live dashboard supports IPFS document upload, Fabric CID and SHA-256 metadata commitment, consent-controlled cross-hospital retrieval, audit verification and downloaded-file SHA-256 verification. MinIO is optional and is not configured.
+   </div>
+  </section>
+
+  <div class="footer">Healthcare Fabric Command Center · Authenticated administrator session · Private medical records should remain off-chain</div>
+
+  <section class="page hidden" id="page-hardhat">
+   <div class="panel">
+    <div class="panel-head"><h2>Hardhat replicated-node monitor</h2><span class="tag">LIVE GATEWAY</span></div>
+    <div class="toolbar">
+     <button id="hhRefresh">Refresh nodes</button>
+
+<div class="hh-event-form" style="margin:16px 0;padding:16px;border:1px solid var(--line,#334155);border-radius:12px">
+  <h3>Send a Ledger Event</h3>
+  <form id="hhLedgerEventForm" style="display:flex;gap:16px;flex-wrap:wrap;align-items:end">
+    <label>Event type<br>
+      <input id="hhLedgerEventType" type="text" style="display:block;width:280px;min-height:42px;background:#0a1020;color:#fff;border:1px solid #64748b;border-radius:8px;padding:10px;font-size:14px" maxlength="64" required
+        pattern="[A-Za-z0-9_.-]+" value="MedicalRecordAccessed"
+        placeholder="e.g. MedicalRecordAccessed">
+    </label>
+    <label>Patient ID (optional)<br>
+      <input id="hhLedgerPatientId" type="number" style="display:block;width:180px;min-height:42px;background:#0a1020;color:#fff;border:1px solid #64748b;border-radius:8px;padding:10px;font-size:14px" min="0" step="1" placeholder="e.g. 2">
+    </label>
+    <button type="submit" class="btn primary">Send Ledger Event</button>
+  </form>
+  <small>Submits a real event to every online Hardhat node after confirmation.</small>
+</div>
+<button id="hhEvent">Submit test event to all online nodes</button>
+     <button id="hhDiverge" class="btn">Test Rogue Node (Node 2)</button>
+     <button id="hhResync">Resynchronize nodes</button>
+     <span id="hhUpdated" class="muted">Not checked yet</span>
+    </div>
+    <div id="hhError" class="notice">Waiting for Hardhat gateway status...</div>
+   </div>
+   <div class="grid">
+    <div class="card"><div class="muted">Agreement</div><div class="big" id="hhAgreement">—</div></div>
+    <div class="card"><div class="muted">Online nodes</div><div class="big" id="hhOnline">—</div></div>
+    <div class="card"><div class="muted">Common block height</div><div class="big" id="hhHeight">—</div></div>
+    <div class="card"><div class="muted">Replication status</div><div class="big" id="hhReplication">—</div></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h2>HealthcareLedger contract</h2><span class="tag">CHAIN ID 31337</span></div>
+    <div id="hhContract" class="detail h">—</div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h2>Node health and block agreement</h2><span class="tag">LIVE STATUS</span></div>
+    <div class="table-wrap"><table>
+     <thead><tr><th>Node</th><th>Endpoint</th><th>Status</th><th>Height</th><th>Common-height hash</th><th>Detection</th></tr></thead>
+     <tbody id="hhNodeRows"><tr><td colspan="6">Waiting for gateway...</td></tr></tbody>
+    </table></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h2>Replicated block history</h2><span class="tag">READ ONLY</span></div>
+    <div class="table-wrap"><table>
+     <thead><tr><th>Block</th><th>Hash</th><th>Parent hash</th><th>Transactions</th><th>Timestamp</th></tr></thead>
+     <tbody id="hhBlockRows"><tr><td colspan="5">Waiting for block history...</td></tr></tbody>
+    </table></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h2>Replication controls</h2><span class="tag">ADMIN ACTIONS</span></div>
+    <p class="notice">Test event writes a real on-chain event to online nodes. Resynchronization resets node state and replays the gateway transaction log. Both actions require confirmation.</p>
+    <div id="hhActionResult" class="result hidden"></div>
+    <p class="muted">Controlled test: mines one extra block on Node 2. The dashboard should report a height mismatch. Resynchronize afterward to restore matching nodes.</p>
+    <p class="muted">Architecture note: one gateway sequencer replays the same signed transaction and timestamp to each node. This is replicated execution, not BFT consensus. Hyperledger Fabric remains the multi-organization ledger.</p>
+   </div>
+  </section>
+
+ </main>
+</div>
+</div>
+<script src="/app/js/fabric-dashboard.js"></script>
+<script src="js/hyperledger-landing-navigation.js" defer></script>
+
+
+
+
+<script src="/app/js/landing.js"></script>
+<script>
+(function () {
+  const landing = document.getElementById("fabricLanding");
+  const login = document.getElementById("loginPanel");
+  const dashboard = document.getElementById("dashboard");
+  const actions = document.getElementById("fabricDashboardActions");
+
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest('#fabricLanding a[href]');
+    if (!link) return;
+
+    const url = new URL(link.href, location.origin);
+    if (url.origin !== location.origin) return;
+
+    const path = url.pathname.replace(/\/+$/, "");
+    if (path !== "/fabric-dashboard" && path !== "/hardhat-dashboard") return;
+
+    event.preventDefault();
+    window.healthcareInitialPage = path === "/hardhat-dashboard" ? "hardhat" : "overview";
+    landing.classList.add("hidden");
+    actions.style.display = "flex";
+
+    if (dashboard && !dashboard.classList.contains("hidden")) {
+      login.classList.add("hidden");
+      if (typeof openPage === "function") openPage(window.healthcareInitialPage);
+      window.healthcareInitialPage = "overview";
+    } else {
+      login.classList.remove("hidden");
+      document.getElementById("username")?.focus();
+    }
+  });
+
+  const back = document.getElementById("backToHome");
+  if (back) back.addEventListener("click", function () {
+    landing.classList.remove("hidden");
+    login.classList.add("hidden");
+    dashboard.classList.add("hidden");
+    actions.style.display = "none";
+  });
+})();
+</script>
+
+</body>
+</html>

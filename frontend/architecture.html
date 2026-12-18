@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture map: how the project fits together</title>
+<meta name="description" content="Click any box to see its purpose and the exact lines of code. Pick a flow to see the path a request takes.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/architecture.css">
+<script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
+</head>
+<body class="site arch">
+<a class="skip" href="#map">Skip to the map</a>
+<header>
+  <h1><a class="brand" href="welcome.html">Healthcare Blockchain</a></h1>
+  <nav class="sitenav open" aria-label="Main"><a href="welcome.html">Website</a><a href="index.html">App</a><a href="architecture.html" aria-current="page">Architecture map</a><a href="architecture3d.html">3D map</a><a href="mindmaps.html">Mind maps</a></nav>
+</header>
+<main>
+  <section class="card">
+    <h2>Architecture map</h2>
+    <p class="hint">A picture of the real code. Click a box to see what it does and the exact lines. Pick a flow to follow one request from the browser to the ledger. Prefer 3D? <a href="architecture3d.html">Open the 3D map</a>.</p>
+    <div class="row flow-pick" role="group" aria-label="Flows" id="flows"></div>
+  </section>
+  <div class="arch-grid">
+    <section class="card map-card" id="map" aria-label="Map">
+      <div class="map-scroll" tabindex="0"><svg id="svg" role="img" aria-label="Architecture diagram. The same boxes are listed below as buttons."></svg></div>
+      <h3>Same map as a list</h3>
+      <div id="list" class="node-list"></div>
+    </section>
+    <aside class="card panel" id="panel" aria-live="polite"><h3>Pick a box</h3><p class="hint">Details and code appear here.</p></aside>
+  </div>
+</main>
+<script src="js/arch-data.js"></script>
+<script src="js/architecture.js"></script>
+  <script src="js/healthcare-back-navigation.js" defer data-healthcare-back-navigation="1"></script>
+</body>
+</html>

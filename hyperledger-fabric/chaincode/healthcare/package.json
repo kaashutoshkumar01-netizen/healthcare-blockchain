@@ -1,0 +1,20 @@
+{
+  "name": "healthcare-chaincode",
+  "version": "1.0.0",
+  "description": "Cross-Border Consent Protocol chaincode for Hyperledger Fabric",
+  "main": "index.js",
+  "engines": {
+    "node": ">=14",
+    "npm": ">=6"
+  },
+  "scripts": {
+    "start": "fabric-chaincode-node start",
+    "test": "node test/contract.test.js"
+  },
+  "engineStrict": true,
+  "license": "Apache-2.0",
+  "dependencies": {
+    "fabric-contract-api": "^2.5.4",
+    "fabric-shim": "^2.5.4"
+  }
+}

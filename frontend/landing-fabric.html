@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthcare Fabric Command Center</title>
+<meta name="description" content="Landing page of the Hyperledger Fabric admin dashboard for the two-hospital healthcare network.">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/css/landing-fabric.css">
+</head>
+<body>
+<header class="nav"><div class="in">
+  <a class="brand" href="/app/landing-fabric.html"><span class="logo" aria-hidden="true">H</span>HEALTHCARE FABRIC</a>
+  <nav><a href="#network">Network</a><a href="#capabilities">Capabilities</a><a href="#storage">Storage</a><a class="cta sm" href="/fabric-dashboard">Open dashboard</a></nav>
+</div></header>
+
+<section class="hero"><div class="in hero-grid">
+  <div>
+    <span class="pill">Hyperledger Fabric 2 · channel healthchannel</span>
+    <h1>Hospital blockchain <em>command center</em></h1>
+    <p class="lead">Monitor two hospitals on one permissioned network. Submit and query real chaincode transactions, enforce consent across hospitals, and verify off-chain records against their on-chain hash.</p>
+    <div class="btns"><a class="cta" id="goFabric" href="/fabric-dashboard">Open Fabric dashboard</a><a class="ghost" href="/hardhat-dashboard">Hardhat nodes</a></div>
+    <p class="hint2">Administrator sign-in required. Private medical records stay off-chain.</p>
+  </div>
+  <svg class="topo" viewBox="0 0 440 330" role="img" aria-label="Network: two hospital organisations with peers, one Raft orderer and the shared channel">
+    <rect x="1" y="1" width="438" height="328" rx="16" class="frame"/>
+    <rect x="20" y="30" width="170" height="150" rx="12" class="org"/><text x="105" y="52" class="t b">HospitalAMSP</text>
+    <rect x="250" y="30" width="170" height="150" rx="12" class="org"/><text x="335" y="52" class="t b">HospitalBMSP</text>
+    <rect x="45" y="70" width="120" height="44" rx="8" class="peer"/><text x="105" y="90" class="t">peer0.hospitala</text><text x="105" y="106" class="t s">:17051</text>
+    <rect x="275" y="70" width="120" height="44" rx="8" class="peer"/><text x="335" y="90" class="t">peer0.hospitalb</text><text x="335" y="106" class="t s">:18051</text>
+    <rect x="45" y="126" width="120" height="38" rx="8" class="cc"/><text x="105" y="150" class="t s">chaincode healthcare</text>
+    <rect x="275" y="126" width="120" height="38" rx="8" class="cc"/><text x="335" y="150" class="t s">chaincode healthcare</text>
+    <path d="M105 180 V230 H200 M335 180 V230 H240" class="ln"/>
+    <rect x="160" y="212" width="120" height="44" rx="8" class="ord"/><text x="220" y="232" class="t">Raft orderer</text><text x="220" y="248" class="t s">:7050</text>
+    <text x="220" y="292" class="t s">AND endorsement: both hospitals sign every write</text>
+    <text x="220" y="312" class="t s">channel: healthchannel</text>
+  </svg>
+</div></section>
+
+<section class="stats"><div class="in chips">
+  <div class="chip"><span>Backend</span><b id="sBackend" class="v">checking</b></div>
+  <div class="chip"><span>Ledger blocks</span><b id="sBlocks" class="v">-</b></div>
+  <div class="chip"><span>Chain</span><b id="sChain" class="v">-</b></div>
+  <div class="chip"><span>Last block (UTC)</span><b id="sLast" class="v">-</b></div>
+</div><p class="in hint" id="sNote"></p></section>
+
+<section id="network" class="sec"><div class="in">
+  <h2>Inside the dashboard</h2>
+  <div class="grid">
+    <article><i>01</i><h3>Network overview</h3><p>Peer status, channel height and block hashes read from Fabric's own query system chaincode.</p></article>
+    <article><i>02</i><h3>Topology</h3><p>Organisations, peers, orderer and the endorsement policy on one map.</p></article>
+    <article><i>03</i><h3>Hospital management</h3><p>Onboard hospitals and patients; every change is an endorsed transaction.</p></article>
+    <article><i>04</i><h3>Transaction explorer</h3><p>Full transaction ids, organisation, timestamp and details of real chaincode events.</p></article>
+    <article><i>05</i><h3>Consent and access</h3><p>Cross-hospital access is allowed only with patient consent; denials are recorded too.</p></article>
+    <article><i>06</i><h3>Blockchain audit</h3><p>A trail of who did what, each row tied to its transaction id.</p></article>
+  </div>
+</div></section>
+
+<section id="capabilities" class="sec alt"><div class="in split">
+  <div><h2>Real transactions, not a mock-up</h2>
+  <p>Writes go through the Fabric peer CLI to both hospitals' peers and wait for commit. Reads come from the committed ledger. The page shows what the network returns.</p>
+  <ul class="list"><li>Two-organisation AND endorsement</li><li>Raft ordering service</li><li>Chaincode run as an external service (ccaas)</li><li>Admin-only, session-protected API</li></ul></div>
+  <pre class="code" aria-label="Example transaction">{
+  "success": true,
+  "function": "RecordEvent",
+  "channel": "healthchannel",
+  "endorsing_peers": [
+    "127.0.0.1:17051",
+    "127.0.0.1:18051"
+  ],
+  "transaction_id": "54cc02c5…b9d"   // full id in the app
+}</pre>
+</div></section>
+
+<section id="storage" class="sec"><div class="in">
+  <h2>Off-chain storage, verified on-chain</h2>
+  <div class="flow">
+    <div>Record file</div><span>→</span><div>AES-256-GCM encrypt</div><span>→</span><div>IPFS or MinIO / S3</div><span>→</span><div>SHA-256 hash on Fabric</div><span>→</span><div class="ok">Verified on retrieval</div>
+  </div>
+  <p class="note">Hospital-to-hospital sharing wraps the file key with X25519 key agreement. The Hardhat page also shows three replicated nodes agreeing on block hashes; this is replication, not Byzantine-fault-tolerant consensus.</p>
+  <div class="btns"><a class="cta" href="/fabric-dashboard">Open Fabric dashboard</a><a class="ghost" href="/app/landing-app.html">Looking for the patient app?</a></div>
+</div></section>
+<footer><div class="in">Healthcare Fabric Command Center · demo network · test data only</div></footer>
+<script src="/app/js/landing.js"></script>
+</body>
+</html>

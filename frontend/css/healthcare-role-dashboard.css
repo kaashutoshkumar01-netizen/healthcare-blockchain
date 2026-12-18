@@ -1,0 +1,64 @@
+/* Healthcare Blockchain responsive UI polish — additive, role-safe */
+:root { --hb-ui-gap: clamp(12px, 1.5vw, 22px); }
+html { scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+/* Keep the global header on one tidy row where space permits. */
+#sitenav {
+  display:flex !important; align-items:center; flex-wrap:nowrap !important;
+  gap:clamp(8px,1.1vw,18px); min-width:0; max-width:100%;
+}
+#sitenav a { white-space:nowrap; flex:0 0 auto; }
+#sitenav input, #sitenav form { min-width:0; }
+#sitenav form { margin-left:auto; }
+/* Prevent wide forms and dropdown labels from being clipped. */
+#main form, [id^="view-"] form { min-width:0; }
+#main input, #main select, #main textarea,
+[id^="view-"] input, [id^="view-"] select, [id^="view-"] textarea {
+  box-sizing:border-box; max-width:100%; min-width:0;
+}
+#main select, [id^="view-"] select { width:100%; text-overflow:ellipsis; }
+#main label, [id^="view-"] label { min-width:0; overflow-wrap:anywhere; }
+#main form, [id^="view-"] form { gap:12px; }
+/* Consistent breathing room for role navigation and long labels. */
+.hb-role-sidebar, .hb-sidebar, .role-sidebar, [data-role-sidebar="true"] {
+  min-width:0; box-sizing:border-box; padding:14px; gap:7px;
+}
+.hb-role-sidebar a, .hb-sidebar a, .role-sidebar a, [data-role-sidebar="true"] a {
+  display:block; min-width:0; white-space:normal; overflow-wrap:anywhere;
+  line-height:1.4; padding:10px 12px; border-radius:10px;
+}
+/* Layout safety for cards, tables and chart containers. */
+#main, [id^="view-"] { min-width:0; }
+#main section, #main article, [id^="view-"] section, [id^="view-"] article { min-width:0; }
+#main table, [id^="view-"] table { width:100%; border-collapse:collapse; }
+#main .table-wrap, #main .table-responsive, [id^="view-"] .table-wrap,
+[id^="view-"] .table-responsive { max-width:100%; overflow-x:auto; }
+.hb-mobile-nav-toggle { display:none; }
+@media (max-width: 900px) {
+  #sitenav { flex-wrap:wrap !important; justify-content:flex-start; row-gap:6px; }
+  #sitenav form { margin-left:0; }
+}
+@media (max-width: 700px) {
+  #sitenav { gap:6px 10px; padding-block:8px; }
+  #sitenav a { font-size:.9rem; }
+  .hb-mobile-nav-toggle {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:42px; margin:0 0 8px; padding:9px 12px;
+    border:1px solid var(--border, #ccd5df); border-radius:10px;
+    background:var(--card, #fff); color:var(--text, #14243a);
+    font:inherit; font-weight:650; cursor:pointer;
+  }
+  .hb-role-sidebar.hb-mobile-collapsible,
+  .hb-sidebar.hb-mobile-collapsible,
+  .role-sidebar.hb-mobile-collapsible,
+  [data-role-sidebar="true"].hb-mobile-collapsible { display:none !important; }
+  .hb-role-sidebar.hb-mobile-collapsible.hb-mobile-open,
+  .hb-sidebar.hb-mobile-collapsible.hb-mobile-open,
+  .role-sidebar.hb-mobile-collapsible.hb-mobile-open,
+  [data-role-sidebar="true"].hb-mobile-collapsible.hb-mobile-open { display:flex !important; flex-direction:column; }
+  #main, [id^="view-"] { padding-inline:12px; }
+  #main form, [id^="view-"] form { grid-template-columns:minmax(0,1fr) !important; }
+  #main input, #main select, #main textarea,
+  [id^="view-"] input, [id^="view-"] select, [id^="view-"] textarea { width:100%; }
+  #main table, [id^="view-"] table { display:block; overflow-x:auto; }
+}

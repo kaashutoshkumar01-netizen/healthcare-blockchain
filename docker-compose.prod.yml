@@ -1,0 +1,33 @@
+# PRODUCTION SAMPLE (not run by the team: written from the Caddy and Docker docs, never started with a real domain/certificate).
+#   export HEALTHCARE_SECRET_KEY=$(python -c 'import secrets;print(secrets.token_hex(32))')
+#   edit Caddyfile (your domain), then:  docker compose -f docker-compose.prod.yml up --build -d
+#   docker compose -f docker-compose.prod.yml exec backend python create_admin.py boss
+# The app is NOT published on a port; only Caddy (80/443) is reachable from outside.
+services:
+  backend:
+    build: .
+    expose:
+      - "8001"
+    environment:
+      HEALTHCARE_SECRET_KEY: ${HEALTHCARE_SECRET_KEY:?set HEALTHCARE_SECRET_KEY first}
+      APP_ENV: production        # hides /docs, /redoc, /openapi.json
+      FORCE_HTTPS: "1"           # redirect http -> https and send HSTS (needs X-Forwarded-Proto from the proxy; Caddy sets it)
+      APP_BASE_URL: https://app.example.com
+      # CORS_ORIGINS / SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM: set these for real use
+    volumes:
+      - hb_data:/data
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - backend
+    restart: unless-stopped
+volumes:
+  hb_data:
+  caddy_data:

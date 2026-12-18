@@ -1,0 +1,30 @@
+{
+  "name": "healthcare-ledger-hardhat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Healthcare consent/access ledger on a local Hardhat (Ethereum) blockchain, loaded from the Kaggle healthcare dataset",
+  "scripts": {
+    "node": "hardhat node",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.js --network localhost",
+    "load": "hardhat run scripts/load_kaggle_data.js --network localhost",
+    "ledger": "hardhat run scripts/ledger_terminal.js --network localhost",
+    "watch": "WATCH=1 hardhat run scripts/ledger_terminal.js --network localhost",
+    "merkle": "hardhat run scripts/merkle_proof_demo.js --network localhost",
+    "tamper": "hardhat run scripts/tamper_demo.js --network localhost",
+    "export": "hardhat run scripts/export_ledger.js --network localhost",
+    "cluster": "node multinode/cluster.js start 3",
+    "cluster:stop": "node multinode/cluster.js stop",
+    "gateway": "node multinode/gateway.js",
+    "nodes": "node multinode/cli.js status",
+    "nodes:watch": "node multinode/cli.js watch",
+    "test:multinode": "node multinode/test_multinode.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "3.0.8",
+    "ethers": "6.13.4",
+    "hardhat": "2.22.17",
+    "solc": "0.8.24"
+  }
+}

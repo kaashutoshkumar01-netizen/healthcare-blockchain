@@ -1,0 +1,43 @@
+:root{--bg:#0b1220;--panel:#111a2e;--line:#22304d;--tx:#e6ecf8;--mu:#8fa0bf;--ok:#2fd08a;--bad:#ff6b6b;--warn:#f5b942;--ac:#5aa2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+.muted{color:var(--mu)}.s{font-size:12px}.err{color:var(--bad)}
+.shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:36px;height:36px;border-radius:9px;background:var(--ac);color:#04101f;display:grid;place-items:center;font-weight:800}
+.side-h{margin-top:10px;font-size:11px;letter-spacing:.08em;color:var(--mu)}
+nav{display:flex;flex-direction:column;gap:2px}nav a{color:var(--tx);text-decoration:none;padding:8px 10px;border-radius:8px}nav a:hover{background:#18233d}nav a.on{background:#1d2d52;color:#fff}
+.kv{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--ac);color:#04101f;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}.btn:disabled{opacity:.5}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#26324f;color:var(--mu)}.pill.ok{background:#12372a;color:var(--ok)}.pill.bad{background:#3d1b21;color:var(--bad)}.pill.warn{background:#3d3015;color:var(--warn)}
+main{padding:24px 28px;max-width:1200px}.page{display:none}.page.on{display:block}
+h2{margin:0}h3{margin:0 0 8px}.sub{color:var(--mu);margin:2px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.big{font-size:22px;font-weight:700}
+.topo{display:flex;align-items:center;justify-content:space-around;gap:10px;flex-wrap:wrap;text-align:center}.node{border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-width:170px;background:#0e1730}
+.link{color:var(--mu);font-size:12px}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px}th{color:var(--mu);font-weight:600}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12px}pre{background:#0a1020;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:340px}
+.h{word-break:break-all}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu);margin-bottom:10px}
+input,select,textarea{background:#0a1020;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px}
+.overlay{position:fixed;inset:0;background:rgba(5,9,18,.92);display:grid;place-items:center;z-index:50}.overlay.hide{display:none}.login{width:min(360px,92vw)}
+.toast{position:fixed;right:16px;bottom:16px;background:#1d2d52;border:1px solid var(--line);padding:10px 14px;border-radius:10px;display:none;max-width:380px}
+footer{margin-top:30px}
+.result{border-left:4px solid var(--ok)}.result.bad{border-left-color:var(--bad)}
+@media(max-width:800px){.shell{grid-template-columns:1fr}aside{position:static;height:auto}}
+
+
+/* Hardhat replicated nodes page */
+#page-hardhat .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+#page-hardhat .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#page-hardhat .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+#page-hardhat button{background:var(--ac);color:#04101f;border:0;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
+#page-hardhat button:disabled{opacity:.5}
+#page-hardhat .table-wrap{overflow-x:auto}
+#page-hardhat .good{color:var(--ok)}
+#page-hardhat .bad{color:var(--bad)}
+#page-hardhat .notice{background:#0a1020;border:1px solid var(--line);padding:12px;border-radius:8px;margin:10px 0}
+#page-hardhat .mono{font-family:ui-monospace,monospace;font-size:12px}
+#page-hardhat .detail{overflow-wrap:anywhere}

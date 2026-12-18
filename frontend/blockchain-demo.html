@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockchain Live Demo</title>
+<link rel="stylesheet" href="css/blockchain-demo.css">
+  <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
+</head>
+<body>
+<main>
+<h1>Blockchain Live Demo</h1>
+<p class="sub"><a href="ledger-live.html">Open the live ledger monitor</a> · How the ledger records healthcare access events, why history cannot be quietly changed, and how one event is proved with a Merkle proof. Everything on this page is computed live in your browser with real SHA-256.</p>
+
+<section>
+  <h2>What the blockchain does in this project</h2>
+  <div class="three">
+    <div><b>1. Records every event</b><br>Consent given, record opened, access denied, emergency access. Each becomes a block. Blocks hold ids and the event name only, never names or diagnoses.</div>
+    <div><b>2. Makes history tamper-evident</b><br>Each block contains the hash of the block before it. Change one block and its hash no longer matches; repairing it forces the attacker to redo every later block.</div>
+    <div><b>3. Proves one event cheaply</b><br>A Merkle proof shows one block is inside the ledger using only about log2(n) hashes, without revealing the others.</div>
+    <div><b>4. Catches a full rewrite</b><br>Blocks are signed, and a signed checkpoint (anchor) kept elsewhere, for example by another hospital, exposes a rebuilt chain.</div>
+  </div>
+  <p class="hint">What it does not do: it does not store medical data, and it does not stop someone with database access from editing. It makes the edit visible.</p>
+</section>
+
+<section id="s1">
+  <h2><span class="step">1</span>A transaction becomes a block</h2>
+  <p class="hint">Pick an event and press Add. The block is "mined": we try nonce numbers until the SHA-256 hash starts with <span class="mono zero">00</span> (difficulty 2, same as the real app). The new block stores the previous block's hash.</p>
+  <div class="row">
+    <label>Event <select id="ev"><option>CONSENT_GRANTED</option><option>RECORD_ACCESSED</option><option>ACCESS_DENIED</option><option>EMERGENCY_ACCESS</option><option>CONSENT_REVOKED</option></select></label>
+    <label>Patient id <input id="pid" type="number" value="101" class="w6"></label>
+    <label>Doctor id <input id="did" type="number" value="7" class="w6"></label>
+    <button id="add">Add transaction</button>
+    <button id="add5" class="ghost">Add 5 sample events</button>
+    <button id="reset" class="ghost">Reset</button>
+  </div>
+  <div class="chain" id="chain"></div>
+  <div id="verdict"></div>
+</section>
+
+<section id="s2">
+  <h2><span class="step">2</span>Tamper test: change history and watch it break</h2>
+  <p class="hint">Press "Tamper" on any block (it rewrites the event, for example hiding an ACCESS_DENIED). The block's stored hash no longer matches its content, and the next block still points to the old hash, so repairing it means redoing all later blocks.</p>
+  <div class="row">
+    <button id="ckpt" class="ghost">Save checkpoint (anchor)</button>
+    <button id="remine" class="danger">Attacker re-mines the broken blocks</button>
+    <span class="hint">Re-mining repairs the chain. Can a checkpoint saved earlier still catch it?</span>
+  </div>
+  <div id="ckmsg" class="hint">No checkpoint saved yet. Add a few events, press "Save checkpoint", then tamper and re-mine.</div>
+</section>
+
+<section id="s3">
+  <h2><span class="step">3</span>Merkle tree and proof</h2>
+  <p class="hint">Every block hash is a leaf. Pairs are hashed upward until one <b>root</b> remains. Choose a block: the blue boxes are its path, the yellow boxes are the sibling hashes a verifier needs.</p>
+  <div class="row"><label>Prove block <select id="pick"></select></label><button id="corrupt" class="ghost">Corrupt the proof</button></div>
+  <div class="tree" id="tree"></div>
+  <div id="proof"></div>
+</section>
+
+<section id="s4">
+  <h2><span class="step">4</span>Check the real running application</h2>
+  <p class="hint">Reads the public ledger endpoints of your running server and verifies them here in the browser. Open this page from the app (<span class="mono">/app/blockchain-demo.html</span>) so no extra setting is needed. Blocks hold ids only.</p>
+  <div class="row"><label>Server <input id="srv" size="30"></label><button id="load">Load real ledger</button></div>
+  <div id="live"></div>
+</section>
+
+<section>
+  <h2>What to say (about 5 minutes)</h2>
+  <details open><summary>Talk track</summary>
+  <ol>
+    <li><b>Problem.</b> "A hospital database can be edited by its owner without anyone knowing. For consent and access history that is not good enough."</li>
+    <li><b>Step 1.</b> Add an event. "Each action is a block. The hash is a fingerprint of the content plus the previous hash. The leading 00 shows the mining work."</li>
+    <li><b>Step 2.</b> Tamper with block 2. "Change one word and its fingerprint changes. Block 3 still stores the old fingerprint, so the attacker cannot just repair block 2; they must redo every later block."</li>
+    <li><b>Attacker re-mines.</b> "A clever attacker fixes every later block. The chain looks valid again, but the checkpoint saved earlier, which another hospital can hold, does not match. That is how a rewrite is caught."</li>
+    <li><b>Step 3.</b> Choose a block. "The Merkle root is one hash for the whole ledger. To prove one event I give you only the yellow hashes. You combine them yourself and must reach the root. Corrupt one character and it fails."</li>
+    <li><b>Step 4.</b> Load the real ledger. "This is the real system's ledger. The browser recomputes the proof; it does not trust the server."</li>
+    <li><b>Limits (say them first).</b> "It makes tampering visible; it does not prevent a database owner from editing. It is one server plus peer witnesses; a full multi-organisation network is the Fabric part, tested on one machine."</li>
+  </ol></details>
+</section>
+</main>
+
+<script src="js/blockchain-demo.js"></script>
+  <script src="js/healthcare-back-navigation.js" defer data-healthcare-back-navigation="1"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+.arch main{max-width:1240px;margin:0 auto;padding:16px}
+.arch .arch-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:16px}
+@media (max-width:900px){.arch .arch-grid{grid-template-columns:minmax(0,1fr)}}
+.arch .arch-grid>*{min-width:0}
+.map-scroll{overflow:auto;border:1px solid var(--line);border-radius:var(--radius)}
+#svg{display:block;min-width:1040px}
+#svg .col-title{font:600 12px var(--font);fill:var(--mute);text-anchor:middle}
+#svg .edge{fill:none;stroke:var(--line);stroke-width:1.4;transition:opacity .2s,stroke .2s}
+#svg .edge.on{stroke:var(--accent);stroke-width:2.6}
+#svg .node rect{fill:var(--card);stroke-width:2;rx:8;transition:opacity .2s}
+#svg .node text{font:600 12px var(--font);fill:var(--ink);pointer-events:none}
+#svg .node{cursor:pointer}#svg .node:focus{outline:none}#svg .node:focus rect,#svg .node:hover rect,#svg .node.sel rect{stroke-width:4}
+#svg .dim{opacity:.18}
+#svg .badge circle{fill:var(--accent)}#svg .badge text{fill:var(--on-accent);font:700 11px var(--font);text-anchor:middle}
+.l0{--lc:var(--c1)}.l1{--lc:var(--c2)}.l2{--lc:var(--c3)}.l3{--lc:var(--c4)}.l4{--lc:var(--c5)}.l5{--lc:var(--c6)}
+#svg .node rect{stroke:var(--lc)}
+.node-list{display:flex;flex-wrap:wrap;gap:8px}.node-list button{border-left:6px solid var(--lc);text-align:left}
+.panel{position:sticky;top:12px}.panel pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px;overflow:auto;font-size:12px;max-height:260px}
+.panel .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:2px;font-size:var(--fs-sm)}
+.panel ol{padding-left:20px}.flow-pick button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+@media print{.flow-pick,.panel{display:none}}
+.stage3d{height:min(70vh,560px);min-height:360px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--bg),var(--card));touch-action:none;cursor:grab;position:relative;overflow:hidden}
+.stage3d:active{cursor:grabbing}.stage3d canvas{display:block;width:100%;height:100%}
+.stage3d .tip{position:absolute;left:8px;bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;pointer-events:none}
+#mm{display:block;min-width:620px}#mm .mm-t{font:13px var(--font)}#mm .mm-root{font:700 16px var(--font-display)}
+#mm .mm-node:focus{outline:none}#mm .mm-node:focus text,#mm .mm-node:hover text{text-decoration:underline}

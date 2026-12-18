@@ -1,0 +1,74 @@
+Organizations:
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: crypto/ordererOrganizations/example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('OrdererMSP.member')"}
+      Writers: {Type: Signature, Rule: "OR('OrdererMSP.member')"}
+      Admins: {Type: Signature, Rule: "OR('OrdererMSP.admin')"}
+    OrdererEndpoints: ["localhost:7050"]
+  - &HospitalA
+    Name: HospitalAMSP
+    ID: HospitalAMSP
+    MSPDir: crypto/peerOrganizations/hospitala.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalAMSP.admin','HospitalAMSP.peer','HospitalAMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalAMSP.admin','HospitalAMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalAMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalAMSP.peer')"}
+  - &HospitalB
+    Name: HospitalBMSP
+    ID: HospitalBMSP
+    MSPDir: crypto/peerOrganizations/hospitalb.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalBMSP.admin','HospitalBMSP.peer','HospitalBMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalBMSP.admin','HospitalBMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalBMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalBMSP.peer')"}
+Capabilities:
+  Channel: &ChannelCapabilities {V2_0: true}
+  Orderer: &OrdererCapabilities {V2_0: true}
+  Application: &ApplicationCapabilities {V2_5: true}
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers: {Type: ImplicitMeta, Rule: "ANY Readers"}
+    Writers: {Type: ImplicitMeta, Rule: "ANY Writers"}
+    Admins: {Type: ImplicitMeta, Rule: "ANY Admins"}
+    LifecycleEndorsement: {Type: ImplicitMeta, Rule: "ANY Endorsement"}
+    Endorsement: {Type: ImplicitMeta, Rule: "ANY Endorsement"}
+  Capabilities: *ApplicationCapabilities
+Orderer: &OrdererDefaults
+  Addresses: ["localhost:7050"]
+  BatchTimeout: 500ms
+  BatchSize: {MaxMessageCount: 10, AbsoluteMaxBytes: 99 MB, PreferredMaxBytes: 512 KB}
+  OrdererType: etcdraft
+  EtcdRaft:
+    Consenters:
+      - Host: localhost
+        Port: 7050
+        ClientTLSCert: crypto/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+        ServerTLSCert: crypto/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+  Organizations:
+  Policies:
+    Readers: {Type: ImplicitMeta, Rule: "ANY Readers"}
+    Writers: {Type: ImplicitMeta, Rule: "ANY Writers"}
+    Admins: {Type: ImplicitMeta, Rule: "MAJORITY Admins"}
+    BlockValidation: {Type: ImplicitMeta, Rule: "ANY Writers"}
+  Capabilities: *OrdererCapabilities
+Channel: &ChannelDefaults
+  Policies:
+    Readers: {Type: ImplicitMeta, Rule: "ANY Readers"}
+    Writers: {Type: ImplicitMeta, Rule: "ANY Writers"}
+    Admins: {Type: ImplicitMeta, Rule: "MAJORITY Admins"}
+  Capabilities: *ChannelCapabilities
+Profiles:
+  HealthChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations: [*OrdererOrg]
+    Application:
+      <<: *ApplicationDefaults
+      Organizations: [*HospitalA, *HospitalB]

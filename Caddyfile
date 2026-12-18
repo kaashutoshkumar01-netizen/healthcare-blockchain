@@ -1,0 +1,6 @@
+# Production front door: automatic HTTPS (Let's Encrypt) in front of the app.
+# Replace app.example.com with your real domain (its DNS must point at this server) before use.
+app.example.com {
+	encode gzip
+	reverse_proxy backend:8001
+}

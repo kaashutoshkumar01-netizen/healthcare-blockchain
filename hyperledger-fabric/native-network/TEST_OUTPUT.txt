@@ -1,0 +1,30 @@
+# Output of ./run_all.sh and ./05_api_test.sh on 2026-10-23 (Fabric v2.5.10, native binaries, one machine)
+
+## 04_test.sh (chaincode on the real network)
+== real Fabric network:  Version: v2.5.10
+  PASS  HospitalA registers patient P001
+  PASS  registering P001 twice is refused
+  PASS  consent v1, home hospital is HospitalAMSP
+  PASS  HospitalA writes a record (home hospital)
+  PASS  HospitalB cannot write a record without consent
+  PASS  HospitalB access before consent: allowed=false (returned, not thrown)
+  PASS  a hospital cannot grant consent for a patient
+  PASS  patient P002 cannot change P001's consent
+  PASS  patient P001 (certificate attribute patient.id) grants HospitalB
+  PASS  HospitalB access after consent: allowed=true with cid+hash
+  PASS  HospitalB cannot pretend to be HospitalA
+  PASS  patient revokes HospitalB (version bumps to 3)
+  PASS  HospitalB denied again after revoke
+  PASS  audit log keeps every action incl. both denials: ACCESS_DENIED,ACCESS_DENIED,ACCESS_GRANTED,CREATE_RECORD,GRANT_CONSENT,REGISTER_PATIENT,REVOKE_CONSENT
+  ledger: "height":10 blocks on the peer
+
+RESULT: 14 passed, 0 failed
+
+## 05_api_test.sh (FastAPI -> Fabric)
+Password for admin 'boss' (12+ characters): 
+Admin created. id=1 username=boss
+api flow ok; waiting for Fabric ...
+ledger status: {'blocks': 7, 'valid': True, 'message': 'Blockchain is intact. No tampering detected.', 'pending_events': 0, 'fabric': {'enabled': True, 'sent': 6, 'failed': 0, 'queued': 0}}
+events on the Fabric ledger: 18
+  ACCESS_DENIED, ACCESS_DENIED, ACCESS_DENIED, ACCESS_DENIED, ACCESS_DENIED, ACCESS_DENIED, ACCESS_GRANTED, ACCESS_GRANTED, ACCESS_GRANTED, CONSENT_GRANTED, CONSENT_GRANTED, CONSENT_GRANTED, CONSENT_REVOKED, CONSENT_REVOKED, CONSENT_REVOKED, USER_CREATED, USER_CREATED, USER_CREATED
+OK: consent/access events are on Fabric, signed by HospitalAMSP, no names or phone numbers on the ledger

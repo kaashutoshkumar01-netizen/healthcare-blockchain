@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mind maps: project and blockchain concepts</title>
+<meta name="description" content="Two interactive mind maps: the project overview, and blockchain concepts used and not used.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/architecture.css">
+<script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
+</head>
+<body class="site arch">
+<a class="skip" href="#mm">Skip to the mind map</a>
+<header>
+  <h1><a class="brand" href="welcome.html">Healthcare Blockchain</a></h1>
+  <nav class="sitenav open" aria-label="Main"><a href="welcome.html">Website</a><a href="index.html">App</a><a href="architecture.html">Architecture map</a><a href="architecture3d.html">3D map</a><a href="mindmaps.html" aria-current="page">Mind maps</a></nav>
+</header>
+<main>
+  <section class="card">
+    <h2>Mind maps</h2>
+    <p class="hint">Click a branch to fold or unfold it. The same maps are in the <code>mindmaps/</code> folder as Markmap files (open them at markmap.js.org) and as offline HTML pages.</p>
+    <div class="row flow-pick" role="group" aria-label="Choose a mind map" id="picker"></div>
+    <div class="row"><button id="expand" class="ghost" type="button">Expand all</button><button id="collapse" class="ghost" type="button">Collapse to first level</button></div>
+  </section>
+  <section class="card" style="margin-top:16px"><div class="map-scroll" tabindex="0"><svg id="mm" role="tree" aria-label="Mind map"></svg></div><h3>Outline</h3><div id="outline"></div></section>
+</main>
+<script src="js/mindmap-data.js"></script>
+<script src="js/mindmaps.js"></script>
+  <script src="js/healthcare-back-navigation.js" defer data-healthcare-back-navigation="1"></script>
+</body>
+</html>

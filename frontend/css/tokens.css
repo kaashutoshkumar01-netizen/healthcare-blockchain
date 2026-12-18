@@ -1,0 +1,37 @@
+/* Design tokens: the only place colours, spacing, radius and type sizes are defined.
+   Components in style.css use these variables, so a theme or brand change is a change in this file. */
+:root{
+  --font:system-ui,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;
+  --font-display:"Iowan Old Style","Palatino Linotype",Georgia,"Noto Serif","Noto Serif Devanagari",serif;   /* pairing: serif headings + sans body, no downloads */
+  --hero-a:#0d2b45;--hero-b:#0b6e4f;--hero-ink:#ffffff;--warm:#b45309;
+  --shadow:0 1px 2px rgba(20,33,61,.06),0 6px 18px rgba(20,33,61,.07);--ease:cubic-bezier(.2,.7,.2,1);
+  --fs-xs:12px;--fs-sm:13px;--fs-base:14px;--fs-md:16px;--fs-lg:18px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
+  --radius-sm:6px;--radius:10px;--radius-pill:10px;
+  /* light theme */
+  --bg:#f3f6f9;--card:#ffffff;--ink:#14213d;--mute:#5b6b82;--line:#dde3ec;
+  --accent:#0b6e4f;--on-accent:#ffffff;--danger:#b3261e;--ok:#0b6e4f;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151c;--card:#18202a;--ink:#e8edf3;--mute:#9aa8ba;--line:#2a3544;
+    --accent:#3fb68b;--on-accent:#06140f;--danger:#f2776f;--ok:#3fb68b;
+    --hero-a:#0a1a2b;--hero-b:#0f5b45;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151c;--card:#18202a;--ink:#e8edf3;--mute:#9aa8ba;--line:#2a3544;
+  --accent:#3fb68b;--on-accent:#06140f;--danger:#f2776f;--ok:#3fb68b;
+  --hero-a:#0a1a2b;--hero-b:#0f5b45;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+}
+
+/* palettes: Clinical (default, above) + three palette-led looks. Contrast of every pair is checked by e2e/ui_contrast.py */
+:root[data-palette="midnight"]{--accent:#0369a1;--ok:#0369a1;--hero-a:#0b1020;--hero-b:#1d4ed8}
+@media (prefers-color-scheme:dark){:root[data-palette="midnight"]:not([data-theme="light"]){--accent:#6cc0ff;--ok:#6cc0ff;--on-accent:#06101c;--hero-a:#070b16;--hero-b:#1e40af}}
+:root[data-palette="midnight"][data-theme="dark"]{--accent:#6cc0ff;--ok:#6cc0ff;--on-accent:#06101c;--hero-a:#070b16;--hero-b:#1e40af}
+:root[data-palette="editorial"]{--accent:#8a2b6a;--ok:#8a2b6a;--hero-a:#3a0f34;--hero-b:#8a2b6a}
+@media (prefers-color-scheme:dark){:root[data-palette="editorial"]:not([data-theme="light"]){--accent:#e59ccb;--ok:#e59ccb;--on-accent:#2a0a22;--hero-a:#240820;--hero-b:#6b1f52}}
+:root[data-palette="editorial"][data-theme="dark"]{--accent:#e59ccb;--ok:#e59ccb;--on-accent:#2a0a22;--hero-a:#240820;--hero-b:#6b1f52}
+:root[data-palette="mocha"]{--accent:#8a5230;--ok:#8a5230;--hero-a:#3e2723;--hero-b:#8a5230}
+@media (prefers-color-scheme:dark){:root[data-palette="mocha"]:not([data-theme="light"]){--accent:#e3b48c;--ok:#e3b48c;--on-accent:#26140a;--hero-a:#2a1a16;--hero-b:#6b3f24}}
+:root[data-palette="mocha"][data-theme="dark"]{--accent:#e3b48c;--ok:#e3b48c;--on-accent:#26140a;--hero-a:#2a1a16;--hero-b:#6b3f24}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D architecture map: layers of the project</title>
+<meta name="description" content="Drag to turn the map, scroll to zoom, click a block for its purpose and code. Six layers from browser to ledger.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/architecture.css">
+<script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
+</head>
+<body class="site arch">
+<a class="skip" href="#stage">Skip to the 3D map</a>
+<header>
+  <h1><a class="brand" href="welcome.html">Healthcare Blockchain</a></h1>
+  <nav class="sitenav open" aria-label="Main"><a href="welcome.html">Website</a><a href="index.html">App</a><a href="architecture.html">Architecture map</a><a href="architecture3d.html" aria-current="page">3D map</a><a href="mindmaps.html">Mind maps</a></nav>
+</header>
+<main>
+  <section class="card">
+    <h2>3D architecture map</h2>
+    <p class="hint">Top layer is the browser, bottom is the research simulation. Drag to rotate, scroll or pinch to zoom, click a block. Pick a flow to light up its path. No 3D on your device? Use the <a href="architecture.html">flat map</a> (it has the same boxes).</p>
+    <div class="row flow-pick" role="group" aria-label="Flows" id="flows"></div>
+  </section>
+  <div class="arch-grid">
+    <section class="card map-card" aria-label="3D map">
+      <div id="stage" class="stage3d" tabindex="0" aria-label="3D map. Use the list below for keyboard access."></div>
+      <p id="no3d" class="hint" hidden>3D is not available here. Open the <a href="architecture.html">flat map</a>.</p>
+      <h3>Same map as a list</h3><div id="list" class="node-list"></div>
+    </section>
+    <aside class="card panel" id="panel" aria-live="polite"><h3>Pick a block</h3><p class="hint">Details and code appear here.</p></aside>
+  </div>
+</main>
+<script src="js/arch-data.js"></script>
+<script type="module" src="js/architecture3d.js"></script>
+  <script src="js/healthcare-back-navigation.js" defer data-healthcare-back-navigation="1"></script>
+</body>
+</html>

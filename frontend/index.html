@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Healthcare Blockchain app: sign in</title>
+<meta name="description" content="Sign in to the Healthcare Blockchain demo as a patient, doctor, lab, pharmacy, insurer or admin.">
+<link rel="canonical" href="https://YOUR-DOMAIN.example/app/index.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d2b45">
+<meta property="og:title" content="Healthcare Blockchain app: sign in"><meta property="og:description" content="Sign in to the Healthcare Blockchain demo as a patient, doctor, lab, pharmacy, insurer or admin."><meta property="og:type" content="website">
+<meta property="og:url" content="https://YOUR-DOMAIN.example/app/index.html"><meta property="og:image" content="https://YOUR-DOMAIN.example/app/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/otp.css">
+<script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
+<link rel="stylesheet" href="css/healthcare-role-dashboard.css">
+  <link rel="stylesheet" href="/app/css/healthcare-role-dashboard.css">
+  <link rel="stylesheet" href="css/healthcare-final-responsive-fix.css">
+  <link rel="stylesheet" href="css/healthcare-menu-hotfix.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <h1><a class="brand" href="welcome.html"><svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect x="2" y="12" width="8" height="8" rx="2"/><rect x="12" y="12" width="8" height="8" rx="2"/><rect x="22" y="12" width="8" height="8" rx="2"/><path d="M10 16h2M20 16h2"/></svg>Healthcare Blockchain</a></h1>
+  <div id="who"></div><div id="timer" class="hint"></div>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sitenav">Menu</button>
+  <nav id="sitenav" class="sitenav" aria-label="Main"><a href="welcome.html">Website</a><a href="index.html">App</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a><a href="contact.html">Contact</a><button id="search-btn" class="ghost" type="button" aria-label="Search">Search</button></nav>
+  <div class="tools"><select id="palette-select" aria-label="Palette"><option value="clinical">Clinical</option><option value="midnight">Midnight</option><option value="editorial">Editorial</option><option value="mocha">Mocha</option></select><select id="lang-select" aria-label="Language"></select><button id="theme-toggle" class="ghost" type="button">Theme: auto</button></div>
+  <button id="logout" class="ghost" hidden>Log out</button>
+</header>
+<main id="main" tabindex="-1">
+  <div id="toast" role="status"></div>
+
+  <!-- LOGIN / REGISTER -->
+  <div class="auth-wrap">
+  <aside class="hero" aria-label="About">
+    <p class="eyebrow">Consent-first health records</p>
+    <h2 class="hero-title">Your records. Your consent. Verifiable.</h2>
+    <p class="hero-sub">Nobody sees your data until you allow it (except a doctor in a logged emergency), and every access is written to a tamper-evident ledger.</p>
+    <ul class="hero-points">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg><span><b>You decide</b> who can read your record, and can take it back.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="5" height="6" rx="1"/><rect x="10" y="9" width="5" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></svg><span><b>Every access is logged</b> on a hash-chained ledger.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg><span><b>Emergencies are covered</b> with a stated reason that you can see afterwards.</span></li>
+    </ul>
+  </aside>
+  <section id="view-auth" class="card narrow">
+    <h2>Sign in</h2>
+    <form id="login-form">
+      <label>Username <input name="username" required autocomplete="username"></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <button>Log in</button>
+    </form>
+    <div id="demo-box" hidden>
+      <h3>Demo accounts made from the real dataset</h3>
+      <div class="row">
+        <select id="demo-pick" aria-label="Choose a demo account"></select>
+        <button type="button" class="secondary" id="demo-fill">Fill in the login</button>
+      </div>
+      <p class="hint">This is a demo server. These people come from a public dataset that says its records are synthetic. Do not enter real patient data.</p>
+    </div>
+    <p class="hint"><a href="#" id="show-forgot">Forgot password?</a></p>
+    <form id="forgot-form" hidden>
+      <label>Your email <input name="email" type="email" required></label>
+      <button class="secondary">Send reset link and code</button>
+      <p class="hint">Works only if you saved an email on your account. You get a 6-digit code and a link.</p>
+    </form>
+    <form id="reset-form" hidden>
+      <h3>Choose a new password</h3>
+      <label>New password (12+ characters) <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+      <button>Set new password</button>
+    </form>
+    <h3>New patient?</h3>
+    <form id="register-form" novalidate>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label>Username (3+ characters) <input name="username" required minlength="3"><span class="field-error" role="alert"></span></label>
+      <label>Password (12+ characters) <input name="password" type="password" required minlength="12"><span class="field-error" role="alert"></span></label>
+      <label>Email (optional, for password reset) <input name="email" type="email"><span class="field-error" role="alert"></span></label>
+      <label class="check"><input type="checkbox" name="agree" required> <span>I agree to the <a href="terms.html">Terms of service</a> and the <a href="privacy.html">Privacy policy</a>. If the patient is under 18, I am the parent or guardian.</span><span class="field-error" role="alert"></span></label>
+      <button class="secondary">Register as patient</button>
+    </form>
+    <p class="hint">Doctor, lab, pharmacy, insurance and admin accounts are created by an administrator.</p>
+    <details id="travel-open"><summary>Doctor treating a traveller? Open a travel code</summary>
+      <p class="hint">No account needed. The patient gives you a code. Your name, licence number and place are recorded for the patient and are not checked by this system.</p>
+      <form id="t-form">
+        <label>Travel code <input name="code" required minlength="8" maxlength="24" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label>
+        <label>Your name <input name="clinician_name" required maxlength="80"></label>
+        <label>Licence number <input name="licence_no" required maxlength="40"></label>
+        <label>Hospital or clinic <input name="hospital" required maxlength="80"></label>
+        <label>City <input name="city" required maxlength="60"></label>
+        <label>State or region <input name="state" maxlength="60"></label>
+        <label>Country <input name="country" required maxlength="60"></label>
+        <label>Reason for the visit <input name="reason" required maxlength="200"></label>
+        <button>Open</button>
+      </form>
+      <div id="t-result" hidden>
+        <h3>Patient summary</h3><div id="t-summary"></div>
+        <div id="t-extra"></div>
+        <h3>Write your note for the patient</h3>
+        <form id="t-note">
+          <label>Diagnosis and advice <textarea name="note" required minlength="3" maxlength="1500" rows="4"></textarea></label>
+          <label>Medicines advised <input name="medicines" maxlength="500"></label>
+          <button>Save note to the patient's record</button>
+        </form>
+        <p class="hint">Your note is not an official prescription. The patient sees it in their own record.</p>
+      </div>
+    </details>
+  </section>
+</div>
+
+  <!-- PATIENT -->
+  <section id="view-patient" hidden>
+    <div class="card">
+      <h2>My record</h2>
+      <div id="p-record"></div>
+      <form id="p-create" hidden>
+        <label>Name <input name="name" required></label>
+        <label>Age <input name="age" type="number" min="0" max="130" required></label>
+        <label>Gender <select name="gender"><option>Female</option><option>Male</option><option>Other</option></select></label>
+        <label>Phone <input name="phone" required></label>
+        <button>Create my record</button>
+      </form>
+    </div>
+    <div class="card" id="p-appt-card">
+      <h2>Appointments</h2>
+      <p class="hint">Ask a doctor for a 30-minute visit. The doctor confirms or declines. Booking does not give the doctor access to your record.</p>
+      <div class="appt-find row" role="search">
+        <input id="ap-find" type="search" aria-label="Search doctors by name, clinic or city" placeholder="Search doctors, clinic or city">
+        <button type="button" class="ghost" id="ap-near">Sort by nearest</button>
+        <button type="button" class="ghost" id="ap-hospital">Find hospitals near me</button>
+      </div>
+      <p class="hint" id="ap-loc-note">Location is optional. It is used only in your browser to sort doctors and to open a map search. It is not sent to this server or written to the ledger.</p>
+      <form id="p-appt" class="appt-form">
+        <label>Doctor <select id="ap-doctor" required></select></label>
+        <label>Date <input id="ap-date" type="date" required></label>
+        <label>Time <select id="ap-slot" required></select></label>
+        <label>Reason <input id="ap-reason" minlength="3" maxlength="200" placeholder="For example: follow-up visit" required></label>
+        <button>Book appointment</button>
+      </form>
+      <div style="overflow-x:auto" tabindex="0"><table id="p-appts"><thead><tr><th scope="col">When</th><th scope="col">Doctor</th><th scope="col">Reason</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>My charts</h2>
+      <p class="hint">Drawn from your own data only. Open "Show data" under a chart for the same numbers as a table.</p>
+      <div class="chart-grid">
+        <div class="chart-box"><div id="ch-p-access"></div></div>
+        <div class="chart-box"><div id="ch-p-appt"></div></div>
+        <div class="chart-box"><div id="ch-p-lab"></div></div>
+      </div>
+    </div>
+    <div class="card" id="p-docs">
+      <h2>My documents</h2>
+      <p class="hint">PDF, PNG, JPEG or text, up to 5 MB. Files are stored encrypted; only a fingerprint (hash) goes on the ledger, so any later change is detected.</p>
+      <form id="p-docform" class="row">
+        <input type="file" id="p-docfile" accept=".pdf,.png,.jpg,.jpeg,.txt,application/pdf,image/png,image/jpeg,text/plain" aria-label="Choose a file" required>
+        <button type="submit">Upload</button>
+      </form>
+      <div style="overflow-x:auto" tabindex="0"><table id="p-doclist"><thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Added (UTC)</th><th scope="col">Fingerprint</th><th scope="col"></th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card" id="p-travel">
+      <h2>Travel care</h2>
+      <p class="hint">Away from home and unwell? Fill this once, then make a code for the doctor treating you. They need no account. The code ends by itself, can be used a limited number of times, and you can cancel it at any time. What you type here is not checked by any doctor.</p>
+      <form id="p-profile" class="grid2">
+        <label>Blood group <select id="tp-blood"><option value="">Not set</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+        <label>Allergies <input id="tp-allergies" maxlength="300" autocomplete="off"></label>
+        <label>Long-term conditions <input id="tp-conditions" maxlength="300" autocomplete="off"></label>
+        <label>Medicines I take <input id="tp-meds" maxlength="300" autocomplete="off"></label>
+        <label>Emergency contact name <input id="tp-ename" maxlength="80" autocomplete="off"></label>
+        <label>Emergency contact phone <input id="tp-ephone" maxlength="30" autocomplete="off"></label>
+        <button class="secondary" type="submit">Save health summary</button>
+      </form>
+      <h3>Make a travel code</h3>
+      <form id="p-travelform" class="row">
+        <select id="tp-hours" aria-label="How long the code works"><option value="6">6 hours</option><option value="24" selected>24 hours</option><option value="72">3 days</option><option value="168">7 days</option></select>
+        <select id="tp-uses" aria-label="How many times it can be opened"><option value="1">Opens once</option><option value="3" selected>Opens up to 3 times</option><option value="10">Opens up to 10 times</option></select>
+        <input id="tp-label" maxlength="60" placeholder="Note to self (for example: trip to Dubai)" aria-label="Note to self">
+        <button type="submit">Make code</button>
+      </form>
+      <fieldset id="tp-scopes" class="scopes"><legend>Besides the health summary, the doctor may see</legend>
+        <label><input type="checkbox" value="labs"> Lab results</label>
+        <label><input type="checkbox" value="prescriptions"> Prescriptions</label>
+        <label><input type="checkbox" value="documents"> Documents</label>
+      </fieldset>
+      <div id="tp-newcode" class="card" hidden><p><strong>Your travel code (shown once):</strong></p><p><code id="tp-code" style="font-size:1.4em"></code></p><p class="hint">Give it only to the doctor treating you. They open it on the login page of this app under "Doctor treating a traveller".</p></div>
+      <div style="overflow-x:auto" tabindex="0"><table id="tp-list"><thead><tr><th scope="col">Note</th><th scope="col">Status</th><th scope="col">Opened</th><th scope="col">Ends (UTC)</th><th scope="col">Shares</th><th scope="col"></th></tr></thead><tbody></tbody></table></div>
+      <h3>Doctors who treated me away from home</h3>
+      <div style="overflow-x:auto" tabindex="0"><table id="tp-visits"><thead><tr><th scope="col">When (UTC)</th><th scope="col">Where</th><th scope="col">Doctor (self-declared)</th><th scope="col">Reason</th><th scope="col">Doctor's note</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card" id="p-net">
+      <h2>My hospital and research choice</h2>
+      <p class="hint">Your home hospital lets the access log say when someone from another hospital opens your record. Research use is off unless you switch it on, and only a de-identified summary is ever used.</p>
+      <form id="p-hospital" class="row">
+        <label>Home hospital <input id="p-hosp" maxlength="80" autocomplete="off"></label>
+        <button class="secondary" type="submit">Save hospital</button>
+      </form>
+      <label class="check"><input type="checkbox" id="p-optin"> Allow my de-identified data (age band, gender, record counts) for research</label>
+    </div>
+    <div class="card">
+      <h2>Who can see my data</h2>
+      <p class="hint">Doctors, labs, pharmacies and insurers see nothing until you grant access. Every change is written to the ledger.</p>
+      <form id="p-consent" class="row">
+        <select id="p-doctor" aria-label="Who to grant or revoke" required></select>
+        <select id="p-valid" aria-label="How long access lasts">
+          <option value="">Until I revoke</option><option value="1">1 hour</option><option value="24">24 hours</option>
+          <option value="168">7 days</option><option value="720">30 days</option>
+        </select>
+        <select id="p-purpose" aria-label="Purpose">
+          <option value="">Purpose: not stated</option><option value="treatment">Treatment</option><option value="second_opinion">Second opinion</option>
+          <option value="billing">Billing</option><option value="lab_testing">Lab testing</option><option value="other">Other</option>
+        </select>
+        <button data-act="grant">Grant</button>
+        <button data-act="revoke" class="danger" type="button">Revoke</button>
+      </form>
+      <fieldset id="p-scopes" class="scopes"><legend>What this person may see</legend>
+        <label><input type="checkbox" value="demographics" checked> Name, age and contact</label>
+        <label><input type="checkbox" value="labs" checked> Lab results</label>
+        <label><input type="checkbox" value="prescriptions" checked> Prescriptions</label>
+        <label><input type="checkbox" value="claims" checked> Insurance claims</label>
+        <label><input type="checkbox" value="documents" checked> Documents</label>
+      </fieldset>
+      <table id="p-consents"><thead><tr><th>Who</th><th>Status</th><th>Ends (UTC)</th><th>Shares</th></tr></thead><tbody></tbody></table>
+      <details><summary>Full history</summary><table id="p-history"><thead><tr><th>#</th><th>User id</th><th>Status</th><th>Time (UTC)</th></tr></thead><tbody></tbody></table></details>
+    </div>
+    <div class="card">
+      <h2>Who accessed my data</h2>
+      <p class="hint">Read back from the ledger: every access, refusal, emergency and consent change for your record.</p>
+      <div style="overflow-x:auto" tabindex="0"><table id="p-access"><thead><tr><th scope="col">When (UTC)</th><th scope="col">What</th><th scope="col">Who</th><th scope="col">Why</th><th scope="col">Proof</th></tr></thead><tbody></tbody></table></div>
+      <div class="row" style="margin-top:12px"><button id="p-export" class="secondary" type="button">Download my data (JSON)</button><button id="p-delete" class="danger" type="button">Request deletion of my data</button><button id="p-fhir" class="secondary" type="button">Download my data (FHIR)</button><button id="p-csv" class="secondary" type="button">Download access log (CSV)</button><button id="p-print" class="ghost" type="button">Print my summary</button></div>
+    </div>
+    <div class="card"><h2>My lab results</h2><table id="p-lab"><thead><tr><th>Test</th><th>Result</th><th>Date</th></tr></thead><tbody></tbody></table></div>
+    <div class="card"><h2>My prescriptions</h2><table id="p-rx"><thead><tr><th>Medicine</th><th>Dosage</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <div class="card">
+      <h2>My insurance claims</h2>
+      <form id="p-claim" class="row">
+        <input aria-label="Amount" id="c-amount" type="number" min="1" step="0.01" placeholder="Amount" required>
+        <input aria-label="What is it for?" id="c-desc" placeholder="What is it for?" minlength="3" required>
+        <button>Submit claim</button>
+      </form>
+      <table id="p-claims"><thead><tr><th>#</th><th>Amount</th><th>For</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- DOCTOR -->
+  <section id="view-doctor" hidden>
+    <div class="card">
+      <h2>Open a patient</h2>
+      <form id="d-open" class="row">
+        <input aria-label="Patient ID" id="d-pid" type="number" min="1" placeholder="Patient ID" required>
+        <button>Request access</button>
+      </form>
+      <div id="d-result"></div>
+    </div>
+    <div class="card" id="d-clinic-card">
+      <h2>My clinic (optional)</h2>
+      <p class="hint">Patients can search and sort doctors by clinic, city and distance. Publish only what you are happy to show to every signed-in patient.</p>
+      <form id="d-clinic" class="appt-form">
+        <label>Clinic name <input id="dc-name" maxlength="80"></label>
+        <label>City <input id="dc-city" maxlength="60"></label>
+        <label>Latitude <input id="dc-lat" type="number" step="any" min="-90" max="90"></label>
+        <label>Longitude <input id="dc-lon" type="number" step="any" min="-180" max="180"></label>
+        <button>Save clinic</button>
+        <button type="button" class="ghost" id="dc-here">Use my current location</button>
+      </form>
+    </div>
+    <div class="card" id="d-appt-card">
+      <h2>My appointments</h2>
+      <p class="hint">Patients ask for a time; you confirm or decline. You see the patient ID and the reason they gave, not their record. To open the record you still need their consent.</p>
+      <div style="overflow-x:auto" tabindex="0"><table id="d-appts"><thead><tr><th scope="col">When</th><th scope="col">Patient ID</th><th scope="col">Reason</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody></tbody></table></div>
+      <div class="chart-grid">
+        <div class="chart-box"><div id="ch-d-status"></div></div>
+        <div class="chart-box"><div id="ch-d-week"></div></div>
+      </div>
+    </div>
+    <div class="card" id="d-more" hidden>
+      <h2>Lab results and prescriptions</h2>
+      <h3>Lab results</h3>
+      <table id="d-lab"><thead><tr><th>Test</th><th>Result</th><th>Date</th></tr></thead><tbody></tbody></table>
+      <h3>Prescriptions</h3>
+      <table id="d-rx"><thead><tr><th>Medicine</th><th>Dosage</th><th>Status</th></tr></thead><tbody></tbody></table>
+      <h3>Documents</h3>
+      <p class="hint" id="d-doc-note"></p>
+      <table id="d-doclist"><thead><tr><th>File</th><th>Size</th><th>Added (UTC)</th><th></th></tr></thead><tbody></tbody></table>
+      <form id="d-docform" class="row"><input type="file" id="d-docfile" aria-label="Choose a file" accept=".pdf,.png,.jpg,.jpeg,.txt" required><button type="submit">Add document</button></form>
+      <div class="row"><button id="d-fhir" class="secondary" type="button">Download FHIR bundle</button></div>
+      <h3>New prescription</h3>
+      <form id="d-prescribe" class="row">
+        <input aria-label="Medicine" id="rx-med" placeholder="Medicine" required minlength="2">
+        <input aria-label="Dosage" id="rx-dose" placeholder="Dosage" required>
+        <button>Prescribe</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Emergency (break-glass)</h2>
+      <p class="hint">Only for doctors the admin has enabled. A reason is required, access lasts 5 minutes, and it is recorded.</p>
+      <form id="d-emergency">
+        <div class="row"><input aria-label="Patient ID" id="e-pid" type="number" min="1" placeholder="Patient ID" required></div>
+        <label>Reason (10+ characters) <textarea id="e-reason" aria-label="Emergency reason" minlength="10" maxlength="500" required></textarea></label>
+        <button class="danger">Request emergency access</button>
+      </form>
+      <div id="e-result"></div>
+    </div>
+  </section>
+
+  <!-- LAB -->
+  <section id="view-lab" hidden>
+    <div class="card">
+      <h2>Lab</h2>
+      <form id="l-open" class="row"><input aria-label="Patient ID" id="l-pid" type="number" min="1" placeholder="Patient ID" required><button>Show results</button></form>
+      <div id="l-msg"></div>
+      <table id="l-table"><thead><tr><th>Test</th><th>Result</th><th>Date</th></tr></thead><tbody></tbody></table>
+      <div class="chart-box"><div id="ch-l-tests"></div></div>
+    </div>
+    <div class="card">
+      <h2>Add a result</h2>
+      <form id="l-add">
+        <label>Test name <input id="l-test" required minlength="2"></label>
+        <label>Result <input id="l-result" required></label>
+        <button>Save result</button>
+      </form>
+      <p class="hint">Uses the Patient ID above. Needs the patient's consent.</p>
+    </div>
+  </section>
+
+  <!-- PHARMACY -->
+  <section id="view-pharmacy" hidden>
+    <div class="card">
+      <h2>Pharmacy</h2>
+      <form id="ph-open" class="row"><input aria-label="Patient ID" id="ph-pid" type="number" min="1" placeholder="Patient ID" required><button>Show prescriptions</button></form>
+      <div id="ph-msg"></div>
+      <table id="ph-table"><thead><tr><th>#</th><th>Medicine</th><th>Dosage</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="chart-box"><div id="ch-ph-status"></div></div>
+    </div>
+  </section>
+
+  <!-- INSURANCE -->
+  <section id="view-insurance" hidden>
+    <div class="card">
+      <h2>Insurance</h2>
+      <form id="i-open" class="row"><input aria-label="Patient ID" id="i-pid" type="number" min="1" placeholder="Patient ID" required><button>Show claims</button></form>
+      <div id="i-msg"></div>
+      <table id="i-table"><thead><tr><th>#</th><th>Amount</th><th>For</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="chart-grid"><div class="chart-box"><div id="ch-i-status"></div></div><div class="chart-box"><div id="ch-i-amount"></div></div></div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="view-admin" hidden>
+    <div class="card"><h2>Overview</h2><div id="a-stats"></div>
+      <button id="a-import" class="secondary">Import real datasets (55,500 admissions + 1,000 claims)</button>
+    </div>
+    <div class="card" id="a-net">
+      <h2>Hospital network</h2>
+      <p class="hint">Each hospital keeps its own ledger. Hospitals witness each other: you keep the other hospital's signed ledger anchors, and a check shows whether its history still matches them. This is not a consensus network.</p>
+      <form id="a-hosp" class="row">
+        <label>User id <input id="a-hosp-id" type="number" min="1" required></label>
+        <label>Hospital <input id="a-hosp-name" maxlength="80" autocomplete="off"></label>
+        <button class="secondary" type="submit">Set hospital</button>
+      </form>
+      <form id="a-peer" class="row">
+        <label>Peer name <input id="a-peer-name" maxlength="60" required></label>
+        <label>Peer address <input id="a-peer-url" required></label>
+        <button type="submit">Add peer</button>
+      </form>
+      <div style="overflow-x:auto" tabindex="0"><table id="a-peers"><thead><tr><th scope="col">Peer</th><th scope="col">Key id (confirm by phone)</th><th scope="col">Anchors held</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint" id="a-peer-result" role="status"></p>
+    </div>
+    <div class="card" id="a-fabric-network">
+      <h2>Hyperledger Fabric Network</h2>
+      <p class="hint">Separate two-organisation permissioned blockchain network. This dashboard performs read-only status checks; it does not submit transactions.</p>
+      <div class="row">
+        <button id="fabric-refresh" class="secondary" type="button">Refresh Fabric status</button>
+        <span id="fabric-checked" class="hint" role="status">Not checked yet</span>
+      </div>
+      <div id="fabric-status" aria-live="polite">Fabric status has not been loaded.</div>
+    </div>
+    <div class="card">
+      <h2>Charts</h2>
+      <p class="hint">Counts only. An admin sees how much is happening, never whose record it is.</p>
+      <div class="chart-grid">
+        <div class="chart-box"><div id="ch-a-roles"></div></div>
+        <div class="chart-box"><div id="ch-a-appt"></div></div>
+        <div class="chart-box"><div id="ch-a-day"></div></div>
+        <div class="chart-box"><div id="ch-a-emerg"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Create an account</h2>
+      <form id="a-create">
+        <label>Username <input id="a-user" required minlength="3"></label>
+        <label>Password (12+ characters) <input id="a-pass" type="password" required minlength="12"></label>
+        <label>Role <select id="a-role"><option>doctor</option><option>lab</option><option>pharmacy</option><option>insurance</option><option>admin</option></select></label>
+        <button>Create</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Accounts</h2>
+      <p class="hint">An admin cannot read patient records. Emergency is for doctors only.</p>
+      <div style="overflow-x:auto" tabindex="0"><table id="a-users"><thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Status</th><th>Password</th><th>Emergency</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Deletion requests</h2>
+      <div style="overflow-x:auto" tabindex="0"><table id="a-del"><thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">Status</th><th scope="col">Time (UTC)</th><th scope="col">Action</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Contact messages</h2>
+      <div style="overflow-x:auto" tabindex="0"><table id="a-contact"><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Message</th><th scope="col">Time (UTC)</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Emergency access log</h2>
+      <div style="overflow-x:auto" tabindex="0"><table id="a-emerg"><thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th>Time (UTC)</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- RESEARCH (doctor) -->
+  <section id="view-research" class="card" hidden>
+    <h2>Research data (synthetic)</h2>
+    <p class="hint">Public/synthetic datasets imported for research. Not real patients.</p>
+    <h3>Charts from the full dataset</h3>
+    <p class="hint" id="r-chart-note"></p>
+    <div class="chart-grid" id="r-charts">
+      <div class="chart-box"><div id="ch-r-cond"></div></div>
+      <div class="chart-box"><div id="ch-r-gender"></div></div>
+      <div class="chart-box"><div id="ch-r-age"></div></div>
+      <div class="chart-box"><div id="ch-r-type"></div></div>
+      <div class="chart-box"><div id="ch-r-month"></div></div>
+      <div class="chart-box"><div id="ch-r-bill"></div></div>
+      <div class="chart-box"><div id="ch-r-claim"></div></div>
+      <div class="chart-box"><div id="ch-r-claimamt"></div></div>
+    </div>
+    <h3>Records</h3>
+    <div class="row">
+      <select id="r-kind" aria-label="Dataset"><option value="admissions">Admissions</option><option value="claims">Insurance claims</option><option value="optin-patients">Opted-in patients (de-identified)</option></select>
+      <button id="r-prev" class="ghost" type="button">Prev</button>
+      <span id="r-page" class="hint"></span>
+      <button id="r-next" class="ghost" type="button">Next</button>
+    </div>
+    <div style="overflow-x:auto" tabindex="0"><table id="r-table"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- ACCOUNT (all roles) -->
+  <section id="view-account" class="card" hidden>
+    <details><summary><b>My account</b> (email, password)</summary>
+      <form id="email-form" class="row" style="margin:10px 0">
+        <input aria-label="Email for password reset" id="em-input" type="email" placeholder="Email for password reset" required>
+        <button class="secondary">Save email</button>
+      </form>
+      <form id="pw-form">
+        <label>Current password <input id="pw-old" type="password" required autocomplete="current-password"></label>
+        <label>New password (12+ characters) <input id="pw-new" type="password" required minlength="12" autocomplete="new-password"></label>
+        <button>Change password</button>
+      </form>
+    </details>
+  </section>
+
+  <!-- LEDGER -->
+  <section id="view-ledger" class="card" hidden>
+    <h2>Ledger status</h2>
+    <div id="ledger"></div>
+    <details id="blocks-box"><summary>Recent blocks</summary>
+      <div style="overflow-x:auto" tabindex="0"><table id="blocks"><thead><tr><th>#</th><th>Event</th><th>Hash</th><th>Prev</th></tr></thead><tbody></tbody></table></div>
+    </details>
+    <details id="proof-box"><summary>Check one block (Merkle proof)</summary>
+      <p class="hint">The whole ledger is summarised by one hash, the Merkle root. A proof shows that one block is inside it using only a few hashes. Your browser re-computes the proof itself.</p>
+      <form id="proof-form" class="row"><input id="proof-index" type="number" min="0" aria-label="Block number" placeholder="Block number" required><button>Check block</button></form>
+      <div id="proof-result" aria-live="polite"></div>
+    </details>
+    <details id="anchor-box"><summary>Signed chain-head anchor</summary>
+      <p class="hint">An anchor is a signed note of the newest block and the Merkle root. Download it and keep a copy somewhere this server cannot change (email, print-out). If the ledger is ever rebuilt, the old anchor will no longer match.</p>
+      <div class="row"><button type="button" id="anchor-get" class="ghost">Download anchor</button>
+      <label class="ghost filebtn">Verify an anchor file <input id="anchor-file" type="file" accept="application/json,.json"></label></div>
+      <div id="anchor-result" aria-live="polite"></div>
+    </details>
+    <button id="ledger-refresh" class="ghost">Refresh</button>
+  </section>
+</main>
+<footer class="sitefoot"><a href="welcome.html">Website</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a> · <a href="contact.html">Contact</a> · <a href="licenses.html">Licences</a> · <a href="design-system.html">Design system</a></footer>
+<script src="js/site.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/otp.js"></script>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+  <script src="/app/js/pwa.js"></script>
+  <script src="js/healthcare-back-navigation.js" defer data-healthcare-back-navigation="1"></script>
+<script src="js/healthcare-role-navigation.js" defer></script>
+  <script src="/app/js/healthcare-role-navigation.js" defer></script>
+  <script defer src="js/healthcare-final-responsive-fix.js"></script>
+  <script defer src="js/healthcare-menu-hotfix.js"></script>
+</body>
+</html>

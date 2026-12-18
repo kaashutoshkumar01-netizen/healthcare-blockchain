@@ -1,0 +1,18 @@
+== two real peers, one per hospital:  Version: v2.5.10
+  PASS  write endorsed by BOTH hospitals is committed
+  PASS  write endorsed by HospitalA alone is REJECTED (policy needs both)
+  PASS  HospitalB's own peer returns what HospitalA's client wrote
+  PASS  the rejected write left no trace on HospitalA's ledger
+  PASS  HospitalA writes a record
+  PASS  HospitalB before consent: allowed=false
+  PASS  patient grants HospitalB
+  PASS  HospitalB after consent: allowed=true, sees cid and hash
+  PASS  patient revokes HospitalB
+  PASS  HospitalB denied again after revoke
+  PASS  both peers hold the same number of blocks (22)
+  PASS  with HospitalB's peer DOWN, a both-hospitals write cannot be made (availability cost)
+  PASS  a HospitalA-only write is also refused by the policy while B is down
+  PASS  after HospitalB's peer restarts, writes work again
+  PASS  HospitalB's peer caught up to the same height (24)
+
+RESULT: 15 passed, 0 failed

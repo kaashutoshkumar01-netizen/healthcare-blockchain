@@ -1,0 +1,16 @@
+# Run:  export HEALTHCARE_SECRET_KEY=$(python -c 'import secrets;print(secrets.token_hex(32))')
+#       docker compose up --build
+#       docker compose exec backend python create_admin.py boss
+# Open http://localhost:8001/app/
+# (The old file had a Postgres service with admin/admin that the app never used; it was removed.)
+services:
+  backend:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      HEALTHCARE_SECRET_KEY: ${HEALTHCARE_SECRET_KEY:?set HEALTHCARE_SECRET_KEY first}
+    volumes:
+      - hb_data:/data
+volumes:
+  hb_data:

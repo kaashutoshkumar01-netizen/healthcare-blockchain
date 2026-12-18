@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /app/
+Disallow: /auth/
+Disallow: /admin/
+Disallow: /my/
+Sitemap: https://YOUR-DOMAIN.example/sitemap.xml

@@ -1,0 +1,152 @@
+# ==============================
+# SECRETS AND CREDENTIALS
+# ==============================
+.env
+.env.*
+.healthcare_secret
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials/
+
+# ==============================
+# DATABASES AND RUNTIME DATA
+# ==============================
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.wal
+*.shm
+*-wal
+*-shm
+backups/
+*-backups/
+
+# ==============================
+# PATIENT DATA AND DOCUMENTS
+# ==============================
+seeded_accounts.csv
+backend/seeded_accounts.csv
+docs_store/
+document_store/
+patient_documents/
+uploads/
+
+# ==============================
+# HYPERLEDGER GENERATED RUNTIME
+# ==============================
+hyperledger-fabric/**/work/
+hyperledger-fabric/**/node_modules/
+hyperledger-fabric/**/crypto-config/
+hyperledger-fabric/**/channel-artifacts/
+hyperledger-fabric/**/system-genesis-block/
+
+# ==============================
+# PYTHON
+# ==============================
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==============================
+# JAVASCRIPT
+# ==============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+dist/
+build/
+
+# ==============================
+# LOGS AND TEMPORARY FILES
+# ==============================
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.backup
+*.bak
+*.before-*
+*.pre_merge
+*.before_*
+
+# ==============================
+# LOCAL SCREENSHOTS AND GENERATED MEDIA
+# ==============================
+proof_screenshots/
+admin.png
+history.png
+insurance.png
+
+# ==============================
+# OPERATING SYSTEM AND IDE
+# ==============================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Screenshots that may contain patient data or demo credentials
+docs/screenshot_*.png
+e2e/*.png
+/webkit.png
+
+# Office documents pending privacy review
+docs/*.docx
+docs/*.pptx
+
+# Additional generated backup protection
+**/backup*/
+**/*backup*/
+*.backup-*
+*.bak-*
+
+# Private or sample healthcare datasets
+backend/datasets/real_data/
+# Secrets and environment files
+.env
+.env.*
+*.env
+**/.env
+
+# Python and generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime databases and local state
+backend/*.db
+backend/*.db-*
+backend/fabric_store.json
+
+# Backups and temporary copies
+*.bak
+*.bak_*
+*.backup*
+*.pre_*
+*.pre-*
+
+# Node.js and Hardhat generated/runtime files
+**/node_modules/
+hardhat-ledger/artifacts/
+hardhat-ledger/cache/
+hardhat-ledger/out/
+
+public-demo-data/patient-documents/

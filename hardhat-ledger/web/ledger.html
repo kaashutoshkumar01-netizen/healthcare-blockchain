@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Healthcare Ledger (Hardhat)</title>
+<link rel="stylesheet" href="ledger.css"></head><body><main>
+<h1>Healthcare Ledger <small>local Hardhat blockchain</small></h1>
+<p class="sub">Every consent, record fingerprint, access (allowed or refused) and emergency access is a transaction in its own block. No medical data is on the chain.</p>
+<div class="tiles"><div><span>Blocks</span><b id="t-b">-</b></div><div><span>Chain</span><b id="t-c">-</b></div><div><span>Node</span><b id="t-n">-</b></div><div><span>Denied</span><b id="t-d">-</b></div><div><span>Emergency</span><b id="t-e">-</b></div></div>
+<div class="chips"><button class="on" data-f="">All</button><button data-f="Consent">Consent</button><button data-f="Record">Records</button><button data-f="AccessGranted">Allowed</button><button data-f="AccessDenied">Denied</button><button data-f="Emergency">Emergency</button><button data-f="Batch">Merkle batch</button></div>
+<table><thead><tr><th>Block</th><th>Time (UTC)</th><th>Block hash</th><th>Parent hash</th><th>Events</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="sub" id="foot"></p></main><script src="ledger.js"></script></body></html>

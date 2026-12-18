@@ -1,0 +1,50 @@
+# Output of the real commands (Hardhat 2.22.17, Node v22.23.4), 40 Kaggle rows loaded. Run in the sandbox where this kit was written; not on VirtualBox.
+7 contract tests passing (npx hardhat test)
+
+## npm run ledger (first and last lines)
+Healthcare ledger (local Hardhat chain)  contract 0x5FbDB2315678afecb367f032d93F642f64180aa3
+#   0 06:36:03 hash 0x9ce33311f7… parent 0x0000000000… txs 0 genesis
+#   1 06:36:11 hash 0x91319a35a4… parent 0x9ce33311f7… txs 1 (deploy / plain transaction)
+#   2 06:36:12 hash 0x4efd1b48a8… parent 0x91319a35a4… txs 1 StaffRegistered(Dr Hospital A, 1, Hospital A)
+#   3 06:36:13 hash 0x831d58c0c5… parent 0x4efd1b48a8… txs 1 StaffRegistered(Dr Hospital B, 1, Hospital B)
+  ...
+#  12 06:36:22 hash 0xba9d263afe… parent 0x71eb02f114… txs 1 RecordAnchored(0x5b4843…, 0x01c69d…, 0x9416d0…)
+#  13 06:36:23 hash 0x9df8cc3925… parent 0xba9d263afe… txs 1 AccessGranted(0x5b4843…, Dr Hospital B, 0x01c69d…)
+#  14 06:36:24 hash 0x2cb2287a83… parent 0x9df8cc3925… txs 1 AccessDenied(0x5b4843…, Dr Hospital A, 0x01c69d…)
+#  15 06:36:25 hash 0xbc7d3e8cb1… parent 0x2cb2287a83… txs 1 EmergencyAccess(0x5b4843…, Dr Hospital A, Emergency admission, patient unable to consent)
+#  16 06:36:26 hash 0x9c24805df5… parent 0xbc7d3e8cb1… txs 1 PatientRegistered(0xb07872…, patient 0xe74384)
+#  17 06:36:27 hash 0x8235c21b83… parent 0x9c24805df5… txs 1 ConsentGranted(0xb07872…, Dr Hospital A, 1798266975)
+#  18 06:36:28 hash 0xb4467788cf… parent 0x8235c21b83… txs 1 RecordAnchored(0xb07872…, 0xcb2f91…, 0x80ffee…)
+#  19 06:36:29 hash 0x8316db0020… parent 0xb4467788cf… txs 1 AccessGranted(0xb07872…, Dr Hospital A, 0xcb2f91…)
+#  20 06:36:30 hash 0xe776fb0f82… parent 0x8316db0020… txs 1 EmergencyAccess(0xb07872…, Dr Hospital A, Emergency admission, patient unable to consent)
+#  21 06:36:31 hash 0x3c8f0e3adb… parent 0xe776fb0f82… txs 1 PatientRegistered(0xd8b9a0…, patient 0xb48311)
+#  22 06:36:32 hash 0x0a6f073169… parent 0x3c8f0e3adb… txs 1 ConsentGranted(0xd8b9a0…, Dr Hospital B, 1798266975)
+#  23 06:36:33 hash 0x0511b23aba… parent 0x0a6f073169… txs 1 RecordAnchored(0xd8b9a0…, 0xadbce1…, 0xcf93b9…)
+#  24 06:36:34 hash 0x18e3bf4ed1… parent 0x0511b23aba… txs 1 AccessGranted(0xd8b9a0…, Dr Hospital B, 0xadbce1…)
+#  25 06:36:35 hash 0xed549df668… parent 0x18e3bf4ed1… txs 1 PatientRegistered(0xcaa9f9…, patient 0xB431F8)
+#  26 06:36:36 hash 0xd11294e3ea… parent 0xed549df668… txs 1 ConsentGranted(0xcaa9f9…, Dr Hospital A, 1798266975)
+#  27 06:36:37 hash 0x59fc9cf19c… parent 0xd11294e3ea… txs 1 RecordAnchored(0xcaa9f9…, 0x8bf6ee…, 0x931ade…)
+#  28 06:36:38 hash 0xff636c3220… parent 0x59fc9cf19c… txs 1 AccessGranted(0xcaa9f9…, Dr Hospital A, 0x8bf6ee…)
+  ...
+Blocks 0..189: every parentHash matches: chain intact
+Batch #0 anchored on-chain: root 0x73e5fdd0e593790e… for 40 records
+Root recomputed from the database rows: 0x73e5fdd0e593790e…  MATCH
+
+Record #3 (Diabetes, Hernandez Rogers and Vang,)  leaf 0xcf93b9743fe4…
+Proof = 6 sibling hashes:
+  1. 0x80ffee52a8e35e3c…
+  2. 0x206f935fbebd137e…
+  3. 0x78a1a62a0c167de4…
+  4. 0x9e9ae6b04f45a96e…
+  5. 0xe3bf903413863195…
+  6. 0xa012b5696629693a…
+Contract.verifyProof(proof, root, leaf) -> true
+
+Someone edits this row in the database (Test Results -> Normal):
+Contract.verifyProof(proof, root, hash(edited row)) -> false
+Record 5: EMILY JOHNSOn, Asthma, test result "Normal", billing 48145.11095104189
+1. honest database row   -> verifyRecord: true
+2. insider edits the row (result -> Abnormal, billing -> 1.00)
+   edited database row   -> verifyRecord: false  <- TAMPERING DETECTED
+3. the fingerprint on the chain is 0x1b67a4a6ae4ed59c… and cannot be edited: no function overwrites a record ("record exists").
+   attempt to re-anchor the edited row -> reverted with reason string 'record exists'

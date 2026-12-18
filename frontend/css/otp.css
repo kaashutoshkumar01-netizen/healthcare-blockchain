@@ -1,0 +1,46 @@
+/* Glassy OTP dialog (js/otp.js). A dark glass card with a gold accent. It keeps its own colours so it looks the same in every palette;
+   text and button colours were chosen for AA contrast on the dark glass. */
+dialog.otp-glass{border:0;padding:0;background:transparent;max-width:min(92vw,440px);width:100%;color:#f6efe0;overflow:visible}
+dialog.otp-glass::backdrop{background:radial-gradient(120% 80% at 70% 10%,rgba(214,160,40,.35),transparent 55%),radial-gradient(90% 70% at 10% 90%,rgba(120,70,10,.45),transparent 60%),rgba(6,5,3,.86);backdrop-filter:blur(6px)}
+.otp-card{position:relative;padding:28px 24px 22px;border-radius:24px;text-align:center;
+  background:linear-gradient(160deg,rgba(255,236,190,.13),rgba(255,236,190,.04) 40%,rgba(20,14,4,.55));
+  border:1px solid rgba(245,197,66,.38);box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05) inset,0 0 38px rgba(245,197,66,.14);
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}
+.otp-card::before,.otp-card::after{content:"";position:absolute;width:46px;height:46px;pointer-events:none;border:2px solid rgba(245,197,66,.55)}
+.otp-card::before{left:-8px;top:-8px;border-right:0;border-bottom:0;border-top-left-radius:18px}
+.otp-card::after{right:-8px;bottom:-8px;border-left:0;border-top:0;border-bottom-right-radius:18px}
+.otp-x{position:absolute;right:10px;top:8px;background:transparent;color:#f6efe0;border:0;font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer;border-radius:12px}
+.otp-x:hover{background:rgba(255,255,255,.08)}
+.otp-key{width:52px;height:52px;margin:0 auto 10px;border-radius:14px;display:grid;place-items:center;border:1px solid rgba(245,197,66,.5);background:rgba(245,197,66,.1);color:#f5c542}
+.otp-card h2{margin:0 0 6px;font:700 26px var(--font-display);color:#fff}.otp-card h2 span{color:#f5c542}
+.otp-sub{margin:0 0 20px;color:#e2d8c2;font-size:14px}
+.otp-boxes{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.otp-boxes input{width:46px;height:56px;min-width:0;padding:0;text-align:center;font:600 24px var(--font);color:#fff;caret-color:#f5c542;border-radius:12px;
+  background:rgba(0,0,0,.35);border:1.5px solid rgba(245,197,66,.35);outline:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.otp-boxes input:focus{border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.28),0 0 18px rgba(245,197,66,.35);transform:translateY(-2px)}
+.otp-boxes input.filled{border-color:rgba(245,197,66,.8);background:rgba(245,197,66,.1)}
+@media (max-width:380px){.otp-boxes{gap:5px}.otp-boxes input{width:40px;height:50px;font-size:21px}}
+.otp-status{min-height:22px;margin:6px 0 4px;font-size:14px;color:#e2d8c2}.otp-status.err{color:#ffb4a8;font-weight:600}.otp-status.ok{color:#9be3b5;font-weight:600}
+.otp-resend{margin:8px 0 16px;font-size:13px;color:#d8cdb4}
+.otp-link{background:transparent;border:0;color:#f5c542;font:700 13px var(--font);padding:6px 8px;min-height:32px;cursor:pointer;border-radius:8px}
+.otp-link:disabled{color:#cbbf9f;cursor:default;opacity:1}.otp-link:not(:disabled):hover{text-decoration:underline}
+.otp-go{width:100%;min-height:48px;border:0;border-radius:14px;font:700 15px var(--font);color:#1a1304;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(180deg,#ffd75e,#e0a820);box-shadow:0 8px 22px rgba(224,168,32,.35)}
+.otp-go:hover:not(:disabled){filter:brightness(1.06)}.otp-go:disabled{opacity:.85;cursor:progress}
+.otp-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(26,19,4,.3);border-top-color:#1a1304;animation:otpspin .8s linear infinite}
+.otp-x:focus-visible,.otp-link:focus-visible,.otp-go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* verifying: the digit tiles float like glass chips */
+.otp-card.verifying .otp-boxes input{animation:otpfloat 1.6s ease-in-out infinite;border-color:#f5c542;background:rgba(245,197,66,.14);box-shadow:0 10px 18px rgba(0,0,0,.35)}
+.otp-card.verifying .otp-boxes input:nth-child(2){animation-delay:.12s;animation-duration:1.8s}.otp-card.verifying .otp-boxes input:nth-child(3){animation-delay:.24s;animation-duration:1.5s}
+.otp-card.verifying .otp-boxes input:nth-child(4){animation-delay:.36s;animation-duration:1.9s}.otp-card.verifying .otp-boxes input:nth-child(5){animation-delay:.48s;animation-duration:1.7s}.otp-card.verifying .otp-boxes input:nth-child(6){animation-delay:.6s;animation-duration:2s}
+.otp-card.success .otp-boxes input{border-color:#7fe0a0;background:rgba(127,224,160,.14)}
+.otp-card.shake .otp-boxes{animation:otpshake .4s}
+@keyframes otpfloat{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(-5deg)}70%{transform:translateY(5px) rotate(4deg)}}
+@keyframes otpshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes otpspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.otp-card.verifying .otp-boxes input,.otp-card.shake .otp-boxes{animation:none}.otp-spin{animation-duration:2s}.otp-boxes input{transition:none}}
+@media print{dialog.otp-glass{display:none}}
+/* undo the app's generic heading bar and disabled-button spinner inside this dialog */
+.otp-card h2::before,.otp-card button::after{content:none!important;display:none!important}
+.otp-card button:disabled{opacity:1}
+.otp-link:disabled{opacity:1}

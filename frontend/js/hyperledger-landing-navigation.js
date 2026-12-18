@@ -1,0 +1,1 @@
+(function(){"use strict";document.addEventListener("DOMContentLoaded",function(){const c=document.getElementById("accessDashboard");if(c)c.addEventListener("click",function(){const p=document.getElementById("loginPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("username")?.focus();}});});})();

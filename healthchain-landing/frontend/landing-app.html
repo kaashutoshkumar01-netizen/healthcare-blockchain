@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealthChain App: your records, your consent</title>
+<meta name="description" content="Landing page of the HealthChain patient and doctor app.">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/css/tokens.css">
+<link rel="stylesheet" href="/app/css/landing-app.css">
+</head>
+<body>
+<header class="nav"><div class="in">
+  <a class="brand" href="/app/landing-app.html"><span class="logo" aria-hidden="true">H</span>HealthChain</a>
+  <nav><a href="#how">How it works</a><a href="#features">Features</a><a href="#trust">Trust</a><a class="cta sm" href="/app/">Open the app</a></nav>
+</div></header>
+
+<section class="hero"><div class="in hero-grid">
+  <div>
+    <span class="pill">For patients, doctors and labs</span>
+    <h1>Your health records. <em>Your consent.</em> Proven on a ledger.</h1>
+    <p class="lead">HealthChain lets a patient decide who can open their records, and writes every consent, access and refusal into a tamper-evident blockchain ledger. No consent, no access.</p>
+    <div class="btns"><a class="cta" id="goApp" href="/app/">Open the app</a><a class="ghost" href="/app/ledger-live.html">Watch the live ledger</a></div>
+    <ul class="ticks"><li>Works on phone and laptop</li><li>English and Hindi</li><li>No medical data on the chain</li></ul>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="screen">
+      <div class="bar"><b>My record</b><span class="ok">Verified</span></div>
+      <div class="card2"><small>Patient</small><b>P-1042</b><small>Blood group: O+</small></div>
+      <div class="card2 grant"><small>Consent</small><b>Dr. Rao: Lab results</b><span class="tag">granted until 18:00</span></div>
+      <div class="card2"><small>Last access</small><b>Dr. Rao opened lab results</b><small>block 17 · 07:01 UTC</small></div>
+      <div class="card2 deny"><small>Refused</small><b>Unknown user: DENIED</b><small>logged in block 16</small></div>
+      <div class="btn2">Revoke access</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="stats"><div class="in chips">
+  <div class="chip"><span>Backend</span><b id="sBackend" class="v">checking</b></div>
+  <div class="chip"><span>Ledger blocks</span><b id="sBlocks" class="v">-</b></div>
+  <div class="chip"><span>Chain</span><b id="sChain" class="v">-</b></div>
+  <div class="chip"><span>Last block (UTC)</span><b id="sLast" class="v">-</b></div>
+</div><p class="in hint" id="sNote"></p></section>
+
+<section id="how" class="sec"><div class="in">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>1</b><h3>Patient grants consent</h3><p>Pick a doctor, a scope and a time limit. The consent becomes a signed block.</p></li>
+    <li><b>2</b><h3>Doctor requests a record</h3><p>The server checks the consent first. Without it the request is refused and the refusal is logged.</p></li>
+    <li><b>3</b><h3>Integrity is checked</h3><p>The record's fingerprint is compared with the one on the ledger. Any edit raises an alert.</p></li>
+    <li><b>4</b><h3>Everything is auditable</h3><p>The patient sees who accessed what and when, with the block hash as proof.</p></li>
+  </ol>
+</div></section>
+
+<section id="features" class="sec alt"><div class="in">
+  <h2>What you get</h2>
+  <div class="grid">
+    <article><h3>Consent gate</h3><p>Grant, limit and revoke access per doctor and per scope.</p></article>
+    <article><h3>Tamper alerts</h3><p>A changed record is flagged as a failed integrity check.</p></article>
+    <article><h3>Access history</h3><p>Allowed and denied attempts, each tied to a block.</p></article>
+    <article><h3>Emergency access</h3><p>Break-glass use is allowed, loudly logged and reviewable.</p></article>
+    <article><h3>Role-based views</h3><p>Patient, doctor, lab and admin each see only what they need.</p></article>
+    <article><h3>Installable</h3><p>Add to the home screen; it opens like an app and works on weak networks.</p></article>
+  </div>
+</div></section>
+
+<section id="trust" class="sec"><div class="in trust">
+  <div><h2>Built to be checked, not trusted</h2>
+  <p>Each block holds ids and event names, never names or diagnoses. Blocks are hash-chained, Merkle-anchored and signed with Ed25519, and the ledger page recomputes the proofs in your browser.</p></div>
+  <div class="btns col"><a class="cta" href="/app/">Open the app</a><a class="ghost" href="/app/blockchain-demo.html">Try the blockchain playground</a><a class="ghost" href="/app/landing-fabric.html">Hospital admin? Fabric dashboard</a></div>
+</div></section>
+<footer><div class="in">HealthChain demo. Test data only; no real patient records.</div></footer>
+<script src="/app/js/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Ledger Monitor</title>
+<link rel="stylesheet" href="css/blockchain-demo.css">
+<link rel="stylesheet" href="css/ledger-live.css">
+  <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
+</head>
+<body>
+<main>
+<header class="top">
+  <div><h1>Live Ledger Monitor</h1>
+  <p class="sub">Every consent, access, refusal, emergency and clinical-data event of the healthcare app, as it is written to the hash-chained ledger. Blocks hold ids and event names only, never names or diagnoses.</p></div>
+  <div class="tools"><span id="conn" class="dot"></span><span id="connt" class="hint">connecting…</span>
+  <button id="pause" class="ghost">Pause live feed</button><button id="big" class="ghost">Projector size</button><a href="blockchain-demo.html" class="lnk">Playground</a><a href="index.html" class="lnk">Open the app</a></div>
+</header>
+<div id="alert"></div>
+<section class="tiles">
+  <div><span class="hint">Blocks</span><b id="t-blocks">-</b></div>
+  <div><span class="hint">Chain status</span><b id="t-valid">-</b></div>
+  <div><span class="hint">Block signatures</span><b id="t-sig">-</b></div>
+  <div><span class="hint">Rate</span><b id="t-rate">-</b></div>
+  <div><span class="hint">Last block</span><b id="t-last">-</b></div>
+  <div><span class="hint">Ledger since (UTC)</span><b id="t-since">-</b></div>
+  <div class="wide"><span class="hint">Merkle root (one hash for the whole ledger)</span><b id="t-root" class="mono">-</b></div>
+</section>
+<div class="cols">
+<section>
+  <h2>Live transaction feed</h2>
+  <div class="chips"><button class="chip on" data-f="ALL">All</button><button class="chip" data-f="CONSENT">Consent</button><button class="chip" data-f="ACCESS">Access granted</button><button class="chip" data-f="DENIED">Denied</button><button class="chip" data-f="EMERGENCY">Emergency</button><button class="chip" data-f="DATA">Clinical data</button><button class="chip" data-f="ALERT">Alerts</button></div>
+  <div class="scroll"><table><thead><tr><th>Block</th><th>Time (UTC)</th><th>Event</th><th>Hash</th><th class="hide-s">Previous</th></tr></thead><tbody id="feed"></tbody></table></div>
+  <p class="hint">Click any row for the block's nonce, signature, link check and Merkle path.</p>
+</section>
+<aside>
+  <section><h2>Events by type</h2><div id="counts"></div></section>
+  <section><h2>Security signals</h2><div id="signals"></div><div class="row"><button id="verifyAll">Verify the whole chain here</button></div><div id="vall"></div></section>
+</aside>
+</div>
+<section id="detail" hidden></section>
+</main>
+<script src="js/ledger-live.js"></script>
+  <script src="js/healthcare-back-navigation.js" defer data-healthcare-back-navigation="1"></script>
+</body>
+</html>
