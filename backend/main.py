@@ -19,6 +19,7 @@ from routers import places
 from routers import network
 from routers import fabric_status
 from routers import fabric_ops
+from routers import fabric_proof
 from routers import documents as documents_router
 from routers import fhir as fhir_router
 from routers import hardhat_dash
@@ -67,9 +68,19 @@ app.include_router(places.router)
 app.include_router(network.router)
 app.include_router(fabric_status.router)
 app.include_router(fabric_ops.router)
+app.include_router(fabric_proof.router)
 app.include_router(documents_router.router)
+from routers import hospital_transfer
+app.include_router(hospital_transfer.router)
 app.include_router(fhir_router.router)
 app.include_router(hardhat_dash.router)
+import onchain
+app.include_router(onchain.router)
+import assistant
+app.include_router(assistant.router)
+import server_registry
+app.include_router(server_registry.router)
+server_registry.start()
 
 import ledger_bridge
 
@@ -211,6 +222,7 @@ async def _http_exc(request, exc):
 
 
 MAX_BODY = 1_000_000   # bytes; nothing in this app needs a bigger request, except document uploads (below)
+MAX_MEDICAL_BODY = 2_000_000   # one base64 JPEG (browser shrinks it to 1280 px) for /assistant/medical-image
 MAX_UPLOAD_BODY = 5_600_000   # 5 MB file plus the multipart wrapper; only the two upload routes may be this large
 
 
@@ -219,7 +231,8 @@ async def limit_body_and_https(request, call_next):
     """Reject oversized bodies (413). With FORCE_HTTPS=1 redirect plain http to https (behind a proxy that sets X-Forwarded-Proto)."""
     try:
         up = request.method == "POST" and (request.url.path == "/my/documents" or request.url.path.startswith("/documents/patient/"))
-        if int(request.headers.get("content-length", "0")) > (MAX_UPLOAD_BODY if up else MAX_BODY):
+        limit = MAX_UPLOAD_BODY if up else (MAX_MEDICAL_BODY if request.url.path == "/assistant/medical-image" else MAX_BODY)
+        if int(request.headers.get("content-length", "0")) > limit:
             return JSONResponse({"detail": "Request body too large"}, status_code=413)
     except ValueError:
         return JSONResponse({"detail": "Bad Content-Length"}, status_code=400)
@@ -231,19 +244,23 @@ async def limit_body_and_https(request, call_next):
     return resp
 
 
+import guards
+app.middleware("http")(guards.guard_middleware)
+
 @app.middleware("http")
 async def security_headers(request, call_next):
     """Browser-side hardening for the web pages (the interactive API docs at /docs load their own assets, so they are left alone)."""
     resp = await call_next(request)
+    resp.headers.setdefault("X-Served-By", server_registry.SERVER_ID)
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("Referrer-Policy", "no-referrer")
     if request.url.path.startswith("/app"):
         extra = " ".join(_origins)           # separate-frontend mode talks to another origin
         resp.headers.setdefault("Content-Security-Policy",
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
             f"connect-src 'self' {extra}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
         resp.headers.setdefault("X-Frame-Options", "DENY")
-        resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)")
+        resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(self), geolocation=(self)")
     return resp
 
 
@@ -271,6 +288,10 @@ def root():
 from routers import fabric_dash
 app.include_router(fabric_dash.router)
 app.include_router(fabric_dash.page_router)
+from routers import fabric_dataset
+app.include_router(fabric_dataset.router)
+from routers import fabric_portal
+app.include_router(fabric_portal.router)
 
 
 @app.get("/ledger/stats", dependencies=[Depends(authentication.get_current_user)])
@@ -284,3 +305,4 @@ def live_ledger_block(index: int):
     if item is None:
         raise HTTPException(status_code=404, detail="Block not found")
     return item
+

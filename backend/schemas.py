@@ -9,7 +9,7 @@ class PatientCreate(BaseModel):
 
 
 class UserCreate(BaseModel):
-    username: str = Field(min_length=3, max_length=50)
+    username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.@-]+$")
     password: str = Field(min_length=12, max_length=128)
     role: str
     email: str | None = Field(default=None, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -22,9 +22,9 @@ class UserLogin(BaseModel):
 
 
 class ConsentCreate(BaseModel):
-    patient_id: int
-    doctor_id: int
-    status: str | None = None
+    patient_id: int = Field(ge=1)
+    doctor_id: int = Field(ge=1)
+    status: str | None = Field(default=None, max_length=20)
     valid_hours: int | None = Field(default=None, ge=1, le=8760)
-    scopes: list[str] | None = Field(default=None, max_length=5)
-    purpose: str | None = Field(default=None, max_length=30)
+    scopes: list[str] | None = Field(default=None, max_length=12)
+    purpose: str | None = Field(default=None, max_length=40)

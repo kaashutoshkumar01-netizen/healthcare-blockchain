@@ -91,7 +91,7 @@ architecture is built specifically to close that combined gap.
 - **Access control:** tiered — a basic profile auto-shares on hospital
   check-in, while full history requires explicit patient opt-in (see
   `consent_manager.py`).
-- **Full threat model:** see `THREAT_MODEL.md` for defended and explicitly
+- **Full threat model:** see `../docs/THREAT_MODEL.md` for defended and explicitly
   undefended attack classes (Sybil identity, MITM, key loss, the simulated
   ZK proof's current limitations).
 - **Known limitations of the single-process prototype** (the multi-node
@@ -282,7 +282,7 @@ healthcare_blockchain_sim/
 ├── scale_test_real_data.py      # Load performance test on real data
 ├── evaluate.py                  # Formal evaluation, 30 trials per metric
 ├── requirements.txt             # Python dependencies
-├── THREAT_MODEL.md              # Named defended / undefended attack classes
+├── (docs/THREAT_MODEL.md)              # Named defended / undefended attack classes
 ├── dataset_generator.py         # (superseded) synthetic data generator
 ├── scale_test.py                # (superseded) load test on synthetic data
 ├── tests/

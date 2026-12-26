@@ -1,10 +1,18 @@
 // Sequencer + HTTP gateway for several replicated Hardhat nodes.
 //
-// WHAT THIS IS (honest): every event is signed ONCE, then the identical signed transaction is applied to every node with the
-// identical block timestamp. Because the nodes run the same deterministic EVM from the same genesis, they must produce the
-// same block hash. The gateway compares the hashes after every block. A node that disagrees is reported as DIVERGED.
-// WHAT IT IS NOT: a Byzantine-fault-tolerant consensus protocol. The sequencer is a single point of control (it decides the
-// order). Hardhat itself has no consensus; real multi-organisation consensus is the Fabric part of this project.
+// WHAT THIS IS (honest): a permissioned, PoS-STYLE replicated ledger over N independent Hardhat nodes.
+//   1. MEMPOOL   events queue up (status.mempool.pending) and are ordered one by one.
+//   2. PROPOSER  for each block one validator node is chosen, weighted by its stake, from the previous block hash
+//                (deterministic and checkable; HH_STAKES="node1:40,node2:30,..." - default every node has stake 1).
+//   3. VERIFY    the identical signed transaction goes to EVERY node with the identical timestamp; each node runs the EVM by
+//                itself and reports its own receipt and block hash (nobody trusts the proposer's word).
+//   4. FINALITY  the block is FINAL when validators holding more than 2/3 of the total stake report the SAME block hash
+//                (HH_QUORUM=<nodes> replaces this with a plain node count). A node with a different hash is DIVERGED.
+//   5. CATCH-UP  a node that was down or restarted is brought back automatically by replaying the signed log.
+// WHAT IT IS NOT: real Proof-of-Work or a public Proof-of-Stake chain. The stake is a configured weight, not money at risk, the
+// nodes are known to the gateway, and the gateway signs and sequences (a single point of control). It is NOT Byzantine-fault
+// tolerant against a malicious gateway. Real multi-organisation consensus in this project is the Fabric part (Raft ordering +
+// endorsement by several hospitals); Hardhat itself has no consensus.
 //
 // API (127.0.0.1 only; set HH_GATEWAY_KEY to require header X-Gateway-Key):
 //   GET /status   GET /blocks?limit=20   POST /event {event_type, patient_id?, data?}   POST /setup   POST /resync
@@ -12,9 +20,15 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const { ethers } = require("ethers");
 const ROOT = path.join(__dirname, ".."), OUT = path.join(ROOT, "out"); fs.mkdirSync(OUT, { recursive: true });
 const PORT = parseInt(process.env.HH_GATEWAY_PORT || "8600", 10);
-const BASE = parseInt(process.env.HH_BASE_PORT || "8545", 10), COUNT = parseInt(process.env.HH_NODE_COUNT || "3", 10);
+const BASE = parseInt(process.env.HH_BASE_PORT || "8545", 10), COUNT = parseInt(process.env.HH_NODE_COUNT || "5", 10);
 const URLS = (process.env.HH_NODES ? process.env.HH_NODES.split(",") : Array.from({ length: COUNT }, (_, i) => `http://127.0.0.1:${BASE + i}`)).map(s => s.trim());
-const QUORUM = parseInt(process.env.HH_QUORUM || String(URLS.length), 10);     // default: every node must take part
+const STAKE = URLS.map(() => 1);
+(process.env.HH_STAKES || "").split(",").forEach(p => { const m = /^node(\d+):(\d+)$/.exec(p.trim()); if (m && +m[1] >= 1 && +m[1] <= STAKE.length && +m[2] > 0) STAKE[+m[1] - 1] = +m[2]; });
+const TOTAL_STAKE = STAKE.reduce((a, b) => a + b, 0);
+const QUORUM_NODES = process.env.HH_QUORUM ? parseInt(process.env.HH_QUORUM, 10) : 0;           // optional plain node count
+const QUORUM = QUORUM_NODES || (Math.floor(URLS.length * 2 / 3) + 1);                          // reported number of nodes needed
+const enough = (idxs) => QUORUM_NODES ? idxs.length >= QUORUM_NODES : idxs.reduce((a, i) => a + STAKE[i], 0) * 3 > TOTAL_STAKE * 2;
+const stats = { pending: 0, processed: 0, last: null };
 const KEY = process.env.HH_GATEWAY_KEY || "";
 const MNEMONIC = "test test test test test test test test test test test junk";   // Hardhat's public development mnemonic
 const wallet = (i) => ethers.HDNodeWallet.fromPhrase(MNEMONIC, undefined, `m/44'/60'/0'/0/${i}`);
@@ -33,10 +47,10 @@ const F = { dep: path.join(OUT, "multinode.json"), log: path.join(OUT, "replay.j
 const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 let dep = rd(F.dep, null), replay = rd(F.log, []);
 const save = () => { fs.writeFileSync(F.dep, JSON.stringify(dep, null, 2)); fs.writeFileSync(F.log, JSON.stringify(replay)); };
-const FEE = { maxFeePerGas: 20_000_000_000n, maxPriorityFeePerGas: 1_000_000_000n, chainId: 31337, type: 2, gasLimit: 1_500_000n };
+const FEE = { maxFeePerGas: 20_000_000_000n, maxPriorityFeePerGas: 1_000_000_000n, chainId: 31337, type: 2, gasLimit: 4_000_000n };
 
 let chain = Promise.resolve();                                  // one write at a time = one global order
-const serial = (fn) => { const r = chain.then(fn, fn); chain = r.catch(() => {}); return r; };
+const serial = (fn) => { stats.pending++; const run = async () => { try { return await fn(); } finally { stats.pending--; } }; const r = chain.then(run, run); chain = r.catch(() => {}); return r; };
 
 async function nodeInfo(i) {
   const n = { name: "node" + (i + 1), url: URLS[i], port: +URLS[i].split(":").pop(), online: false, height: null, hash: null };
@@ -55,8 +69,11 @@ async function status() {
     agreement = !same ? "DIVERGED" : (up.length < nodes.length ? "DEGRADED" : (equalHeights ? "MATCHED" : "BEHIND"));
     nodes.forEach(n => { if (n.online) n.hash_at_common_height = hashes[up.indexOf(n)]; });
   }
-  return { configured: !!dep, gateway: `http://127.0.0.1:${PORT}`, contract: dep && dep.address, nodes, online: up.length, quorum: QUORUM, agreement, height,
-    note: "Replicated nodes with one sequencer: same signed transaction + same timestamp on every node, block hashes compared. Not BFT consensus." };
+  nodes.forEach((n, i) => { n.stake = STAKE[i]; });
+  return { configured: !!dep, gateway: `http://127.0.0.1:${PORT}`, contract: dep && dep.address, nodes, online: up.length, total: nodes.length, quorum: QUORUM, agreement, height,
+    finality_rule: QUORUM_NODES ? `${QUORUM_NODES} nodes must report the same block hash` : `validators with more than 2/3 of the stake (${TOTAL_STAKE}) must report the same block hash`,
+    mempool: { pending: stats.pending, processed: stats.processed }, last_block: stats.last,
+    note: "PoS-style permissioned replication: mempool, stake-weighted proposer, every node verifies by itself, finality on a 2/3 stake supermajority, automatic catch-up. Stake is a configured weight, not real money; not Proof-of-Work and not BFT against a malicious gateway." };
 }
 
 // Apply one signed transaction to every node with the SAME timestamp. Returns the per-node receipts.
@@ -74,18 +91,64 @@ async function apply(raw, ts, nodesToUse) {
 }
 async function nextTs() { const last = (await providers[0].getBlock("latest")).timestamp; return Math.max(Math.floor(Date.now() / 1000), last + 1); }
 
+// choose the block proposer: stake-weighted, seeded by the previous block hash, among the nodes that are online
+function pickProposer(online, prevHash) {
+  const w = online.map(i => STAKE[i]), total = w.reduce((x, y) => x + y, 0);
+  let r = Number(BigInt(prevHash) % BigInt(total));
+  for (let k = 0; k < online.length; k++) { if (r < w[k]) return online[k]; r -= w[k]; }
+  return online[0];
+}
+// bring nodes that are behind (down for a while, or restarted empty) up to date by replaying the signed log
+async function catchUp(idxs) {
+  const done = [];
+  const heights = [];
+  for (const i of idxs) {
+    try { heights.push(await providers[i].getBlockNumber()); } catch {}
+  }
+  const maxHeight = heights.length ? Math.max(...heights) : 0;
+
+  // Never replay a stale/inconsistent log automatically.
+  if (replay.length > maxHeight && maxHeight !== 0) {   // maxHeight===0: every node is empty (fresh reboot), restoring from the signed log is the intended recovery
+    console.warn(`[SAFE RECOVERY] Catch-up skipped: replay log has ${replay.length} entries but highest observed chain height is ${maxHeight}. No reset or replay performed.`);
+    return done;
+  }
+
+  for (const i of idxs) {
+    let h;
+    try { h = await providers[i].getBlockNumber(); } catch { continue; }
+    if (h >= replay.length) continue;
+    for (let k = h; k < replay.length; k++) {
+      await providers[i].send("evm_setNextBlockTimestamp", [replay[k].ts]);
+      await providers[i].send("eth_sendRawTransaction", [replay[k].raw]);
+    }
+    done.push("node" + (i + 1));
+  }
+  return done;
+}
+
 function send(w, to, data) {
   return serial(async () => {
     const online = []; for (let i = 0; i < providers.length; i++) { try { await providers[i].getBlockNumber(); online.push(i); } catch {} }
-    if (online.length < QUORUM) throw Object.assign(new Error(`only ${online.length} of ${providers.length} nodes online (quorum ${QUORUM})`), { code: 503 });
+    if (!enough(online)) throw Object.assign(new Error(`only ${online.length} of ${providers.length} nodes online - not enough for quorum (${QUORUM_NODES ? QUORUM_NODES + " nodes" : "more than 2/3 of the stake"}); nothing was written`), { code: 503 });
+    const caught = await catchUp(online);
     const nonce = await providers[online[0]].getTransactionCount(w.address, "latest");
     const tx = { ...FEE, to: to || null, data, nonce, value: 0n };
     const raw = await w.signTransaction(tx), ts = await nextTs();
+    const prev = (await providers[online[0]].getBlock("latest")).hash;
+    const proposer = pickProposer(online, prev);
     const results = await apply(raw, ts, online);
     const okRes = results.filter(r => r.ok);
+    // the hash reported by the largest stake wins; everyone else is DIVERGED
+    const groups = {}; results.forEach((r, k) => { if (r.ok) (groups[r.hash] = groups[r.hash] || []).push(online[k]); });
+    const best = Object.keys(groups).sort((x, y) => groups[y].reduce((a, i) => a + STAKE[i], 0) - groups[x].reduce((a, i) => a + STAKE[i], 0))[0];
+    const attest = best ? groups[best] : [];
+    results.forEach(r => { if (r.ok && r.hash !== best) r.diverged = true; });
+    const finalized = enough(attest);
     const agreed = okRes.length === results.length && okRes.every(r => r.hash === okRes[0].hash && r.block === okRes[0].block);
     if (okRes.length) { replay.push({ ts, raw }); save(); }
-    return { agreed, nodes_used: online.length, nodes_total: providers.length, block: okRes[0] && okRes[0].block, block_hash: okRes[0] && okRes[0].hash, timestamp: ts, results };
+    stats.processed++;
+    stats.last = { block: okRes[0] && okRes[0].block, proposer: "node" + (proposer + 1), attesting_nodes: attest.length, attesting_stake: attest.reduce((a, i) => a + STAKE[i], 0), total_stake: TOTAL_STAKE, finalized };
+    return { agreed, finalized, proposer: "node" + (proposer + 1), attesting_nodes: attest.length, attesting_stake: stats.last.attesting_stake, total_stake: TOTAL_STAKE, caught_up: caught, nodes_used: online.length, nodes_total: providers.length, block: okRes[0] && okRes[0].block, block_hash: okRes[0] && okRes[0].hash, timestamp: ts, results };
   });
 }
 
@@ -125,20 +188,13 @@ async function blocks(limit) {
 
 // bring a lagging or diverged node back: reset it to genesis and replay every signed transaction from the log
 async function resync() {
-  const st = await status(), fixed = [];
-  const counts = {}; st.nodes.filter(n => n.online).forEach(n => { counts[n.hash_at_common_height] = (counts[n.hash_at_common_height] || 0) + 1; });
-  const majority = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0];
-  for (let i = 0; i < providers.length; i++) {
-    const n = st.nodes[i]; if (!n.online) continue;
-    // a node is wrong if its history differs from the majority, or it has more / fewer blocks than the signed log
-    const expected = replay.length;
-    const mine = (await providers[i].getBlock(Math.min(n.height, st.height === null ? 0 : st.nodes.filter(x => x.online).reduce((m, x) => Math.min(m, x.height), 1e9)))).hash;
-    if (n.height === expected && mine === majority) continue;
-    await providers[i].send("hardhat_reset", []);               // back to the identical genesis block
-    for (let k = 0; k < replay.length; k++) { await providers[i].send("evm_setNextBlockTimestamp", [replay[k].ts]); await providers[i].send("eth_sendRawTransaction", [replay[k].raw]); }
-    fixed.push(n.name);
+  const st = await status();
+  if (st.online === st.total && st.agreement === "MATCHED") {
+    return { resynced: [], skipped: true, reason: "All nodes already agree; no reset or replay required.", status: st };
   }
-  return { resynced: fixed, status: await status() };
+  const err = new Error("Automatic destructive resync is disabled. Investigate node heights, hashes and replay-log consistency before any manual recovery.");
+  err.code = 409;
+  throw err;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -168,4 +224,7 @@ const server = http.createServer(async (req, res) => {
     json(404, { error: "not found" });
   } catch (e) { json(e.code === 503 ? 503 : 500, { error: String(e.message || e).slice(0, 200) }); }
 });
-server.listen(PORT, "127.0.0.1", () => console.log(`Hardhat gateway on http://127.0.0.1:${PORT} -> ${URLS.length} nodes: ${URLS.join(", ")} (quorum ${QUORUM})`));
+const HOST = process.env.HH_GATEWAY_HOST || "127.0.0.1";   // 0.0.0.0 only inside docker, together with HH_GATEWAY_KEY
+// nodes that were down or restarted catch up by themselves, without waiting for the next event
+setInterval(() => { if (!dep) return; serial(async () => { const up = []; for (let i = 0; i < providers.length; i++) { try { await providers[i].getBlockNumber(); up.push(i); } catch {} } await catchUp(up); }).catch(() => {}); }, parseInt(process.env.HH_CATCHUP_MS || "4000", 10)).unref();
+server.listen(PORT, HOST, () => console.log(`Hardhat gateway on http://${HOST}:${PORT} -> ${URLS.length} nodes: ${URLS.join(", ")} (${QUORUM_NODES ? "quorum " + QUORUM_NODES + " nodes" : "finality: more than 2/3 of stake " + TOTAL_STAKE})`));

@@ -1,0 +1,120 @@
+/* App layout layer: role dashboards, responsive fixes and menu fixes. Merged from healthcare-role-dashboard.css, healthcare-final-responsive-fix.css and healthcare-menu-hotfix.css (same order, so the cascade is unchanged). */
+
+/* --- role-dashboard --- */
+/* Healthcare Blockchain responsive UI polish — additive, role-safe */
+:root { --hb-ui-gap: clamp(12px, 1.5vw, 22px); }
+html { scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+/* Keep the global header on one tidy row where space permits. */
+#sitenav {
+  display:flex !important; align-items:center; flex-wrap:nowrap !important;
+  gap:clamp(8px,1.1vw,18px); min-width:0; max-width:100%;
+}
+#sitenav a { white-space:nowrap; flex:0 0 auto; }
+#sitenav input, #sitenav form { min-width:0; }
+#sitenav form { margin-left:auto; }
+/* Prevent wide forms and dropdown labels from being clipped. */
+#main form, [id^="view-"] form { min-width:0; }
+#main input, #main select, #main textarea,
+[id^="view-"] input, [id^="view-"] select, [id^="view-"] textarea {
+  box-sizing:border-box; max-width:100%; min-width:0;
+}
+#main select, [id^="view-"] select { width:100%; text-overflow:ellipsis; }
+#main label, [id^="view-"] label { min-width:0; overflow-wrap:anywhere; }
+#main form, [id^="view-"] form { gap:12px; }
+/* Consistent breathing room for role navigation and long labels. */
+.hb-role-sidebar, .hb-sidebar, .role-sidebar, [data-role-sidebar="true"] {
+  min-width:0; box-sizing:border-box; padding:14px; gap:7px;
+}
+.hb-role-sidebar a, .hb-sidebar a, .role-sidebar a, [data-role-sidebar="true"] a {
+  display:block; min-width:0; white-space:normal; overflow-wrap:anywhere;
+  line-height:1.4; padding:10px 12px; border-radius:10px;
+}
+/* Layout safety for cards, tables and chart containers. */
+#main, [id^="view-"] { min-width:0; }
+#main section, #main article, [id^="view-"] section, [id^="view-"] article { min-width:0; }
+#main table, [id^="view-"] table { width:100%; border-collapse:collapse; }
+#main .table-wrap, #main .table-responsive, [id^="view-"] .table-wrap,
+[id^="view-"] .table-responsive { max-width:100%; overflow-x:auto; }
+.hb-mobile-nav-toggle { display:none; }
+@media (max-width: 900px) {
+  #sitenav { flex-wrap:wrap !important; justify-content:flex-start; row-gap:6px; }
+  #sitenav form { margin-left:0; }
+}
+@media (max-width: 700px) {
+  #sitenav { gap:6px 10px; padding-block:8px; }
+  #sitenav a { font-size:.9rem; }
+  .hb-mobile-nav-toggle {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:42px; margin:0 0 8px; padding:9px 12px;
+    border:1px solid var(--border, #ccd5df); border-radius:10px;
+    background:var(--card, #fff); color:var(--text, #14243a);
+    font:inherit; font-weight:650; cursor:pointer;
+  }
+  .hb-role-sidebar.hb-mobile-collapsible,
+  .hb-sidebar.hb-mobile-collapsible,
+  .role-sidebar.hb-mobile-collapsible,
+  [data-role-sidebar="true"].hb-mobile-collapsible { display:none !important; }
+  .hb-role-sidebar.hb-mobile-collapsible.hb-mobile-open,
+  .hb-sidebar.hb-mobile-collapsible.hb-mobile-open,
+  .role-sidebar.hb-mobile-collapsible.hb-mobile-open,
+  [data-role-sidebar="true"].hb-mobile-collapsible.hb-mobile-open { display:flex !important; flex-direction:column; }
+  #main, [id^="view-"] { padding-inline:12px; }
+  #main form, [id^="view-"] form { grid-template-columns:minmax(0,1fr) !important; }
+  #main input, #main select, #main textarea,
+  [id^="view-"] input, [id^="view-"] select, [id^="view-"] textarea { width:100%; }
+  #main table, [id^="view-"] table { display:block; overflow-x:auto; }
+}
+
+/* --- final-responsive-fix --- */
+/* Final responsive header fix, loaded after existing styles */
+html{overflow-x:clip}body{min-width:320px;overflow-x:clip}
+body>header{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:clamp(7px,.8vw,13px)!important;min-width:0;width:100%;padding:12px clamp(12px,1.7vw,24px)!important}
+body>header>h1{flex:1 1 185px!important;min-width:175px;font-size:clamp(17px,1.5vw,21px)!important;white-space:nowrap}
+body>header>#who,body>header>#timer{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:12px}
+body>header>#sitenav{display:flex!important;flex:0 1 auto!important;flex-wrap:nowrap!important;align-items:center;justify-content:center;gap:2px!important;min-width:0}
+body>header>#sitenav a{white-space:nowrap;padding:7px 8px!important;font-size:12px!important}
+body>header>.tools{display:flex;flex:0 0 auto;flex-wrap:nowrap;align-items:center;gap:6px!important;min-width:0}
+body>header>.tools select,body>header>.tools button{max-width:115px;min-width:0;white-space:nowrap;padding:6px 8px!important;font-size:12px!important}
+body>header>#logout{flex:0 0 auto;white-space:nowrap}body>header>.menu-btn{display:none;flex:0 0 auto;white-space:nowrap;margin:0!important}
+@media(max-width:1200px){body>header{flex-wrap:wrap!important;row-gap:9px!important}body>header>h1{order:1;flex:1 1 250px!important}body>header>#who{order:2}body>header>#timer{order:3}body>header>.menu-btn{display:inline-flex!important;order:4;align-items:center;justify-content:center;min-height:38px;padding:7px 13px!important}body>header>.tools{order:5;margin-left:auto}body>header>#logout{order:6}body>header>#sitenav{display:none!important;order:7;flex:1 0 100%!important;width:100%;min-width:0;flex-wrap:wrap!important;justify-content:flex-start;padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.2)}body>header>#sitenav.open{display:flex!important}body>header>#sitenav a{display:inline-flex;align-items:center;min-height:38px}}
+@media(max-width:700px){body>header{display:flex!important;gap:7px!important;padding:10px 12px!important}body>header>h1{flex:1 1 calc(100% - 100px)!important;min-width:0;font-size:18px!important}body>header>#who{order:2;flex:1 1 auto;white-space:normal}body>header>#timer{order:3;flex:0 0 auto}body>header>.menu-btn{order:4}body>header>.tools{order:5;flex:1 1 100%;margin-left:0;justify-content:flex-start;flex-wrap:wrap}body>header>.tools select,body>header>.tools button{flex:1 1 100px;max-width:none}body>header>#logout{order:6;margin-left:auto}body>header>#sitenav{order:7;flex-direction:column!important;align-items:stretch!important;gap:3px!important}body>header>#sitenav a,body>header>#sitenav button{width:100%;justify-content:flex-start;text-align:left}#main{min-width:0}}
+#p-appt,#p-appt *{min-width:0;box-sizing:border-box}#p-appt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#p-appt label{display:flex;flex-direction:column;gap:5px;min-width:0}#p-appt input,#p-appt select,#p-appt textarea{width:100%!important;max-width:100%;min-width:0}#p-appt #ap-doctor{text-overflow:clip}#p-appt .row,#p-appt button[type=submit]{grid-column:1/-1}@media(max-width:700px){#p-appt{grid-template-columns:minmax(0,1fr)}}
+[id^=view-]{min-width:0}[id^=view-] .row{min-width:0;flex-wrap:wrap}[id^=view-] .row>*{min-width:0}[id^=view-] nav a,[id^=view-] [role=navigation] a{white-space:normal;overflow-wrap:anywhere;line-height:1.4}[id^=view-] table{max-width:100%}
+
+/* --- menu-hotfix --- */
+/* Make the opened global menu visibly expand beneath the responsive header. */
+@media (max-width: 1200px) {
+  body > header { position: relative !important; }
+  body > header #sitenav {
+    display: none !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 10000 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 12px 16px !important;
+    background: linear-gradient(115deg, #0d2b45, #08785f) !important;
+    box-shadow: 0 12px 24px rgba(0,0,0,.22) !important;
+    border-top: 1px solid rgba(255,255,255,.2) !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+  }
+  body > header #sitenav.open { display: flex !important; }
+  body > header #sitenav a,
+  body > header #sitenav button {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 9px 12px !important;
+    color: #fff !important;
+    white-space: normal !important;
+    text-align: left !important;
+  }
+}

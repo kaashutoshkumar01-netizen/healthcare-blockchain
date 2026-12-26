@@ -18,10 +18,8 @@
 <link rel="stylesheet" href="css/otp.css">
 <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
-<link rel="stylesheet" href="css/healthcare-role-dashboard.css">
-  <link rel="stylesheet" href="/app/css/healthcare-role-dashboard.css">
-  <link rel="stylesheet" href="css/healthcare-final-responsive-fix.css">
-  <link rel="stylesheet" href="css/healthcare-menu-hotfix.css">
+<link rel="stylesheet" href="css/healthcare-app.css">
+<link rel="stylesheet" href="css/assistant.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,7 +27,7 @@
   <h1><a class="brand" href="welcome.html"><svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect x="2" y="12" width="8" height="8" rx="2"/><rect x="12" y="12" width="8" height="8" rx="2"/><rect x="22" y="12" width="8" height="8" rx="2"/><path d="M10 16h2M20 16h2"/></svg>Healthcare Blockchain</a></h1>
   <div id="who"></div><div id="timer" class="hint"></div>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sitenav">Menu</button>
-  <nav id="sitenav" class="sitenav" aria-label="Main"><a href="welcome.html">Website</a><a href="index.html">App</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a><a href="contact.html">Contact</a><button id="search-btn" class="ghost" type="button" aria-label="Search">Search</button></nav>
+  <nav id="sitenav" class="sitenav" aria-label="Main"><a href="welcome.html">Website</a><a href="index.html">App</a><a href="/fabric-dashboard">Fabric dashboard</a><a href="merkle.html">Verify proof</a><button id="search-btn" class="ghost" type="button" aria-label="Search">Search</button></nav>
   <div class="tools"><select id="palette-select" aria-label="Palette"><option value="clinical">Clinical</option><option value="midnight">Midnight</option><option value="editorial">Editorial</option><option value="mocha">Mocha</option></select><select id="lang-select" aria-label="Language"></select><button id="theme-toggle" class="ghost" type="button">Theme: auto</button></div>
   <button id="logout" class="ghost" hidden>Log out</button>
 </header>
@@ -254,6 +252,22 @@
       </form>
       <div id="d-result"></div>
     </div>
+    <div class="card" id="d-transfer-card">
+      <h2>Send a document to another hospital</h2>
+      <p class="hint">The document is delivered only if you hold the patient's consent and a doctor at the receiving hospital does too. The receiving hospital checks the SHA-256 on receipt. Every transfer, including a refused one, is written to the ledger (ids and hashes only).</p>
+      <p class="hint" id="xfer-mine"></p>
+      <form id="xfer-form" class="row">
+        <label>Patient ID <input id="xfer-pid" type="number" min="1" required></label>
+        <label>Document <select id="xfer-doc" required style="width:18rem;max-width:100%"><option value="">Enter a patient ID first</option></select></label>
+        <label>To hospital <select id="xfer-to" required style="width:12rem;max-width:100%"></select></label>
+        <button type="submit">Send</button>
+      </form>
+      <div id="xfer-result" role="status"></div>
+      <h3>Sent by my hospital</h3>
+      <div style="overflow-x:auto" tabindex="0"><table id="xfer-out"><thead><tr><th scope="col">#</th><th scope="col">Sent (date and time)</th><th scope="col">Patient</th><th scope="col">To</th><th scope="col">Status</th><th scope="col">Received</th></tr></thead><tbody></tbody></table></div>
+      <h3>Received at my hospital</h3>
+      <div style="overflow-x:auto" tabindex="0"><table id="xfer-in"><thead><tr><th scope="col">#</th><th scope="col">Sent (date and time)</th><th scope="col">Patient</th><th scope="col">From</th><th scope="col">SHA-256</th><th scope="col"></th></tr></thead><tbody></tbody></table></div>
+    </div>
     <div class="card" id="d-clinic-card">
       <h2>My clinic (optional)</h2>
       <p class="hint">Patients can search and sort doctors by clinic, city and distance. Publish only what you are happy to show to every signed-in patient.</p>
@@ -370,12 +384,22 @@
     </div>
     <div class="card" id="a-fabric-network">
       <h2>Hyperledger Fabric Network</h2>
-      <p class="hint">Separate two-organisation permissioned blockchain network. This dashboard performs read-only status checks; it does not submit transactions.</p>
+      <p class="hint">Separate multi-hospital (2 to 8 organisations) permissioned blockchain network. This dashboard performs read-only status checks; it does not submit transactions.</p>
       <div class="row">
         <button id="fabric-refresh" class="secondary" type="button">Refresh Fabric status</button>
         <span id="fabric-checked" class="hint" role="status">Not checked yet</span>
       </div>
       <div id="fabric-status" aria-live="polite">Fabric status has not been loaded.</div>
+    </div>
+    <div class="card" id="a-onchain">
+      <h2>Public chain anchor (Sepolia / Foundry / Hardhat)</h2>
+      <p class="hint">The ledger's Merkle root is written to a public EVM chain. Only a hash goes on-chain, never patient data.</p>
+      <div class="row">
+        <button id="onchain-refresh" class="secondary" type="button">Refresh anchors</button>
+        <button id="onchain-verify" class="secondary" type="button">Ask the chain: is the latest block anchored?</button>
+        <a class="hint" href="merkle.html">Open Merkle proof page</a>
+      </div>
+      <div id="onchain-status" aria-live="polite">Not loaded.</div>
     </div>
     <div class="card">
       <h2>Charts</h2>
@@ -490,5 +514,6 @@
   <script src="/app/js/healthcare-role-navigation.js" defer></script>
   <script defer src="js/healthcare-final-responsive-fix.js"></script>
   <script defer src="js/healthcare-menu-hotfix.js"></script>
+<script src="js/assistant-widget.js" defer></script>
 </body>
 </html>

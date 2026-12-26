@@ -1,0 +1,17 @@
+Kaggle synthetic dataset -> Hyperledger Fabric transfers (7 hospitals, 3 Raft orderers, native network, 2026-12-13)
+Dataset: backend/datasets/real_data/healthcare_patients_dataset.csv (Kaggle Healthcare Dataset, synthetic, 55,500 rows)
+Honest scope: the off-chain file store was IPFS-mock/in-memory in these runs. Fabric, consent, audit, key wrapping and SHA-256 were real. Sepolia not involved.
+
+1) pytest backend/test_fabric_dataset.py (rows 0 and 25000, every ordered pair of 7 hospitals = 2 x 42 = 84 transfers)
+dataset transfers verified: 84
+..
+=============================== warnings summary ===============================
+backend/test_fabric_dataset.py::test_dataset_rows_between_all_hospitals
+2 passed, 1 warning in 75.17s (0:01:15)
+   Each transfer asserted: Fabric authorization GRANTED, audit entry on ledger, SHA256-VERIFIED, receiver decrypted with its own key,
+   received bytes == dataset row JSON. Also asserted: hospital that the patient did not approve is DENIED.
+
+2) API  POST /fabric/dataset/transfer  row 123, Hospital C -> Hospital F: GRANTED, SHA256-VERIFIED, audit_verified true, data_matches_row true.
+
+3) Browser (Fabric dashboard > Off-chain storage > Kaggle panel): dataset info loaded (55,500 rows), 15 rows listed, 7 hospitals in dropdowns,
+   single transfer E -> G: GRANTED / SHA256-VERIFIED / MATCH; "Run every hospital pair" on row #2: 42 of 42 transfers verified; no JS errors.

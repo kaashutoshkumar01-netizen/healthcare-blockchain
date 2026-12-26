@@ -1,9 +1,7 @@
 """
 gap_closing_demo.py
 ---------------------
-THE FLAGSHIP DEMONSTRATION -- now running on a REAL patient record and
-REAL hospital names pulled from the downloaded Kaggle-sourced dataset
-(real_data/healthcare_patients_dataset.csv), not hand-typed placeholders.
+THE FLAGSHIP DEMONSTRATION -- now running on a SYNTHETIC sample admission record and distinct hospital-name values from the downloaded Kaggle-sourced dataset, not hand-typed placeholders.
 
 Every other script in this project tests one mechanism in isolation.
 This one runs the full story end to end, and explicitly proves each of
@@ -45,39 +43,39 @@ def gap_tag(n, name):
 
 
 def pick_patient_and_hospitals(records):
-    """Picks one real patient record for the 'home' event, and a second
-    real record from a genuinely different hospital for the 'abroad' event."""
+    """Picks one synthetic sample admission record for the 'home' event, and a second
+    synthetic sample record from a genuinely different hospital for the 'abroad' event."""
     home = records[0]
     abroad = next((r for r in records[1:] if r["hospital"] != home["hospital"]), records[1])
     return home, abroad
 
 
 def real_admission_counts(records, hospital_names, cap=2000):
-    """Real per-hospital admission counts from the dataset, capped so the
+    """Dataset-derived per-hospital admission counts from the dataset, capped so the
     federated-learning demo below stays fast (still genuinely derived from
-    real data, just not summing all 55,500 rows for a toy weight nudge)."""
+    the synthetic dataset, just not summing all 55,500 rows for a toy weight nudge)."""
     counts = Counter(r["hospital"] for r in records)
     return {h: min(counts.get(h, 50), cap) for h in hospital_names}
 
 
 def run():
-    header("BLOCKCHAIN IN HEALTHCARE — GAP-CLOSING DEMONSTRATION (real dataset)")
+    header("BLOCKCHAIN IN HEALTHCARE — GAP-CLOSING DEMONSTRATION (synthetic demo dataset)")
 
     # ------------------------------------------------------------------
-    # Pull a REAL patient and two REAL, distinct hospitals from the
+    # Pull a synthetic sample admission and two distinct hospital-name values from the
     # downloaded Kaggle-sourced dataset.
     # ------------------------------------------------------------------
-    records = load_patient_records()  # full real dataset (55,500 rows)
+    records = load_patient_records()  # full synthetic demo dataset (55,500 rows)
     home_record, abroad_record = pick_patient_and_hospitals(records)
 
     patient_id = home_record["patient_name"]
     home_hospital = home_record["hospital"]
     abroad_hospital = abroad_record["hospital"]
 
-    print(f"Real patient    : {patient_id}")
+    print(f"Sample patient ID/name : {patient_id}")
     print(f"Home hospital   : {home_hospital}")
     print(f"Abroad hospital : {abroad_hospital}")
-    print("This run demonstrates the same protocol you already reviewed, on real data.\n")
+    print("This run demonstrates the same protocol you already reviewed, using synthetic sample data.\n")
 
     # ------------------------------------------------------------------
     # SETUP: patient identity, home & abroad national blockchains
@@ -192,14 +190,14 @@ def run():
     # ------------------------------------------------------------------
     # FINAL SUMMARY
     # ------------------------------------------------------------------
-    header("RESEARCH GAP STATUS — ALL THREE DIMENSIONS DEMONSTRATED (real data)")
+    header("RESEARCH GAP STATUS — ALL THREE DIMENSIONS DEMONSTRATED (synthetic demo data)")
     print(f"{'Gap':<20}{'Evidence From This Run':<58}")
     print("-" * 78)
     print(f"{'Cross-Border':<20}{'Access granted via CBCP bridge, logged on both national ledgers':<58}")
     print(f"{'Patient-Controlled':<20}{'Decryption required patient key; revocation blocked reuse instantly':<58}")
     print(f"{'Multimodal':<20}{'64MB scan stored off-chain; on-chain hash caught tampering':<58}")
-    print(f"\nReal patient used  : {patient_id}")
-    print(f"Real hospitals used: {home_hospital}  /  {abroad_hospital}")
+    print(f"\nSynthetic sample used : {patient_id}")
+    print(f"Sample hospital values: {home_hospital}  /  {abroad_hospital}")
     print("\nFederated AI layer also demonstrated: shared model, zero raw-data exposure.")
     print("\nThis is the first known simulation to combine all three dimensions in one run —")
     print("directly closing the gap identified across all 25 reviewed papers (2024-2026).")

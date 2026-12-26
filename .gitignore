@@ -148,5 +148,21 @@ backend/fabric_store.json
 hardhat-ledger/artifacts/
 hardhat-ledger/cache/
 hardhat-ledger/out/
+/healthcare-blockchain/
 
-public-demo-data/patient-documents/
+# Private credentials and runtime data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+
+# Private patient documents and project backups
+/public-demo-data/patient-documents/
+/public-demo-data/project-backups/

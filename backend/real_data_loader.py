@@ -1,14 +1,13 @@
 """
 real_data_loader.py
 ----------------------
-Loads REAL, publicly available healthcare datasets (not synthetic
-generation) for use in the SQL and blockchain simulations.
+Loads publicly available healthcare datasets for SQL and blockchain demonstrations. The admissions and claims datasets described below are synthetic/generated, not verified real patient records.
 
 Sources (both verified by directly counting rows in the downloaded files,
 not by trusting the source's own description):
 
 1. real_data/healthcare_patients_dataset.csv
-   55,500 real patient admission records: patient name, age, gender,
+   55,500 synthetic hospital-admission records: patient name, age, gender,
    blood type, medical condition, admitting DOCTOR, HOSPITAL, insurance
    provider, billing amount (a real financial transaction value), room
    number, admission type, medication, test results.
@@ -17,7 +16,7 @@ not by trusting the source's own description):
    and https://github.com/imranbdcse/healthcaredatasets
 
 2. real_data/healthcare_claims_transactions.xlsx
-   1,000 real healthcare TRANSACTION/claims records: claim ID, provider ID,
+   1,000 synthetic healthcare claims records: claim ID, provider ID,
    patient ID, date of service, billed amount, allowed amount, paid amount,
    procedure code, diagnosis code, insurance type, claim status, outcome.
    Source: https://github.com/shivaprasad1808/Healthcare_claims_dataset
@@ -123,10 +122,10 @@ if __name__ == "__main__":
     patients = load_patient_records()
     claims = load_claims_transactions()
 
-    print(f"Loaded {len(patients):,} REAL patient admission records")
+    print(f"Loaded {len(patients):,} synthetic patient-admission demo records")
     print(f"  Sample: {patients[0]}")
     print(f"  Unique doctors in dataset : {len(get_unique_doctors(patients)):,}")
     print(f"  Unique hospitals in dataset: {len(get_unique_hospitals(patients)):,}")
 
-    print(f"\nLoaded {len(claims):,} REAL claims/transaction records")
+    print(f"\nLoaded {len(claims):,} synthetic claims demo records")
     print(f"  Sample: {claims[0]}")

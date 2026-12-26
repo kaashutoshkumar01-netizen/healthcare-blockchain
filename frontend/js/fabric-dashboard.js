@@ -2,22 +2,24 @@
 "use strict";
 
 let token = null;
+window.hcAssistantToken = () => token;   // lets the Ask AI widget reuse this admin session (getter only, token is never stored)
 let timer = null;
 let lastEvents = [];
 const $ = id => document.getElementById(id);
 
 const pageInfo = {
+ portal:["My records","Records you may see, access and transfer through Hyperledger Fabric"],
  overview:["Network overview","Live peer, orderer and ledger health"],
  topology:["Network topology","Hospital membership, peers, ordering service and endorsement"],
- hospitals:["Hospital management","Live monitoring for Hospital A and Hospital B"],
+ hospitals:["Hospital management","Live monitoring of every hospital peer in the network"],
  hospitalA:["Hospital A monitoring","Peer, chaincode service and ledger status"],
  hospitalB:["Hospital B monitoring","Peer, chaincode service and ledger status"],
  transactions:["Transaction explorer","Real chaincode events queried from Hyperledger Fabric"],
  consent:["Consent management","Read the patient's on-chain consent state"],
- crossAccess:["Cross-hospital access","Submit a Hospital B access request checked by chaincode"],
+ crossAccess:["Cross-hospital access","Submit an access request from any hospital, checked by chaincode"],
  audit:["Blockchain audit","Query the on-chain patient audit trail"],
  storage:["Off-chain medical storage","Storage architecture and implementation verification"],
- hardhat:["Hardhat replicated nodes","Live status, block agreement and replication across three nodes"]
+ hardhat:["Hardhat replicated nodes","Live status, block agreement and replication across every node (stake-weighted proposer, 2/3 finality)"]
 };
 
 function show(id, yes) { $(id).classList.toggle("hidden", !yes); }
@@ -62,6 +64,7 @@ async function api(path, options={}) {
  return data;
 }
 
+window.fabApi=(p,o)=>api(p,o);
 async function authenticatedFetch(path, options={}) {
  const response = await fetch(path, {
   ...options,
@@ -160,13 +163,65 @@ function renderOrg(prefix,org) {
  setText(prefix==="a"?"topA":"topB",online?"Peer online":"Peer unavailable");
  setText(prefix==="a"?"topologyA":"topologyB",online?"ONLINE":"OFFLINE");
 }
+/* Every hospital peer and every orderer node from the status API (works for 2 hospitals and for N). textContent only. */
+function nodeCard(title, state, lines) {
+ const d=document.createElement("div");d.className="node";
+ const s=document.createElement("strong");s.textContent=title;d.appendChild(s);
+ const st=document.createElement("span");st.textContent=state?"ONLINE":"OFFLINE";st.className=state?"node-up":"node-down";d.appendChild(st);
+ lines.forEach(t=>{const l=document.createElement("div");l.className="link";l.textContent=t;d.appendChild(l);});
+ return d;
+}
+function renderAllNodes(data) {
+ const box=$("allNodes");if(!box)return;
+ const orgs=Object.entries(data.organisations||{}),nodes=data.orderer?.nodes||[];
+ box.replaceChildren();
+ orgs.forEach(([name,o])=>box.appendChild(nodeCard(name,!!o.peer_reachable,["Peer "+(o.height==null?"height —":"height "+o.height),"Chaincode service "+(o.chaincode_service_reachable?"up":"down")])));
+ nodes.forEach(n=>box.appendChild(nodeCard("Orderer "+n.name,!!n.reachable,["Raft node, port "+n.port])));
+ const hg=$("hospGrid");
+ if(hg){hg.replaceChildren();orgs.forEach(([name,o])=>hg.appendChild(nodeCard(name,!!o.peer_reachable,["Height "+(o.height==null?"—":o.height),"Chaincode "+(o.chaincode_committed?"v"+o.chaincode_version+" committed":"not committed"),"Chaincode service "+(o.chaincode_service_reachable?"up":"down")])));setText("hospTag",orgs.length+" HOSPITALS");}
+ const hd=$("hospDetails");
+ if(hd){hd.replaceChildren();orgs.forEach(([name,o])=>{const sec=document.createElement("section");sec.className="panel";const head=document.createElement("div");head.className="panel-head";const h=document.createElement("h2");h.textContent=name;const t=document.createElement("span");t.className="tag";t.textContent=name.replace(/\s+/g,"")+"MSP";head.append(h,t);const body=document.createElement("div");body.innerHTML=statusRows(o);sec.append(head,body);hd.appendChild(sec);});}
+ for(const id of ["accessFrom","ipfsFrom","ipfsDownloadFrom"]){const sel=$(id);
+  if(sel&&sel.options.length!==orgs.length){const cur=sel.value;sel.replaceChildren();orgs.forEach(([name])=>{const op=document.createElement("option");op.value=name;op.textContent=name;sel.appendChild(op);});if(cur)sel.value=cur;}}
+ const e=data.endorsement||{},up=nodes.filter(n=>n.reachable).length;
+ setText("nodesTag",orgs.length+" HOSPITALS · "+nodes.length+" ORDERER"+(nodes.length===1?"":"S"));
+ setText("nodesNote","A write needs "+(e.needed_per_write??orgs.length)+" of "+orgs.length+" hospitals ("+(e.hospitals_up??"?")+" up) and a Raft majority of orderer nodes ("+up+" of "+nodes.length+" up, "+(data.orderer?.quorum_needed??1)+" needed). Writes are possible: "+(e.writes_possible===undefined?"unknown":(e.writes_possible?"YES":"NO"))+".");
+}
+
+/* Overview + topology for every hospital (2 to 8). */
+function renderFleet(data) {
+ const orgs=Object.entries(data.organisations||{}),e=data.endorsement||{},o=data.orderer||{};
+ const hashes=new Set(orgs.map(([,x])=>x.block_hash).filter(Boolean));
+ const tg=$("topoGrid");
+ if(tg){tg.replaceChildren();orgs.forEach(([n,x])=>tg.appendChild(nodeCard(n,!!x.peer_reachable,[x.peer_reachable?"Peer online":"Peer unavailable","Height "+(x.height==null?"—":x.height)])));setText("topoTag",orgs.length+" ORGANISATIONS");}
+ setText("topoOrderer2","Orderer: "+(o.nodes_total>1?(o.nodes_up+" of "+o.nodes_total+" Raft nodes up, "+(o.quorum_ok?"quorum OK":"NO quorum")):(o.reachable?"online":"unavailable")));
+ const hr=$("heightRows");
+ if(hr){hr.replaceChildren();orgs.forEach(([n,x])=>{const r=document.createElement("div");r.className="statline";const a=document.createElement("span");a.textContent=n+" height";const b=document.createElement("strong");b.textContent=x.height==null?"—":x.height;r.append(a,b);hr.appendChild(r);});}
+ setText("hashMatch",hashes.size===1&&orgs.length?"ALL "+orgs.length+" MATCH":(hashes.size?"NOT MATCHED":"—"));
+ const hs=$("hospSummaries");
+ if(hs){hs.replaceChildren();orgs.forEach(([n,x])=>{const sec=document.createElement("section");sec.className="panel";const hd=document.createElement("div");hd.className="panel-head";const h2=document.createElement("h2");h2.textContent=n+" monitoring";const t=document.createElement("span");t.className="tag";t.textContent=n.replace(/\s+/g,"").toUpperCase()+"MSP";hd.append(h2,t);const bd=document.createElement("div");bd.innerHTML=statusRows(x);sec.append(hd,bd);hs.appendChild(sec);});}
+ const tp=$("topoPage");
+ if(tp){tp.replaceChildren();orgs.forEach(([n,x])=>tp.appendChild(nodeCard(n,!!x.peer_reachable,[n.replace(/\s+/g,"")+"MSP","Chaincode service "+(x.chaincode_service_reachable?"up":"down"),"Height "+(x.height==null?"—":x.height)])));
+  (o.nodes||[]).forEach(nd=>tp.appendChild(nodeCard("Orderer "+nd.name,!!nd.reachable,["Raft node"])));}
+ setText("policyText",e.needed_per_write?(e.needed_per_write+" of "+e.hospitals_total+" hospitals must endorse every write ("+e.hospitals_up+" up now). Raft orderers need a majority ("+(o.quorum_needed||1)+" of "+(o.nodes_total||1)+")."):"Every hospital organisation in the channel policy must endorse writes.");
+}
+
+async function renderServers() {
+ const box=$("allNodes");if(!box||!token)return;
+ try {
+  const c=await api("/admin/cluster");
+  c.servers.forEach(s=>{const d=nodeCard("Backend "+s.server_id,s.alive,["Host "+s.host+", pid "+s.pid,"Up "+Math.round(s.uptime_seconds/60)+" min"+(s.server_id===c.served_by?" · answering you":"")]);box.appendChild(d);});
+  setText("serversNote",c.servers_alive+" of "+c.servers_total+" backend servers alive · database: "+c.database);
+ } catch (e) { setText("serversNote","Backend server list unavailable: "+e.message); }
+}
+
 async function refresh() {
  if(!token)return;
  try {
   const data=await api("/admin/fabric/status");
   const orgs=data.organisations||{};
   const a=orgs["Hospital A"]||{},b=orgs["Hospital B"]||{};
-  const online=!!data.orderer?.reachable&&!!a.peer_reachable&&!!b.peer_reachable;
+  const online=data.endorsement?!!data.endorsement.writes_possible:(!!data.orderer?.reachable&&!!a.peer_reachable&&!!b.peer_reachable);
   setText("network",online?"CONNECTED":"DEGRADED");valueClass("network",online);
   setText("orderer",data.orderer?.reachable?"ONLINE":"OFFLINE");valueClass("orderer",!!data.orderer?.reachable);
   setText("channel",data.channel);setText("chaincode",data.chaincode);
@@ -174,11 +229,11 @@ async function refresh() {
   setText("aHeight",a.height);setText("bHeight",b.height);
   setText("hashMatch",data.ledger_consistent?"MATCHED":"NOT MATCHED");
   setText("checked",new Date(data.checked_at*1000).toLocaleString());
-  setText("sideChecked",new Date(data.checked_at*1000).toLocaleTimeString());
+  setText("sideChecked",new Date(data.checked_at*1000).toLocaleString());
   setText("sideNetwork",online?"ONLINE":"DEGRADED");
   setText("topOrderer",data.orderer?.reachable?"Orderer online":"Orderer offline");
   setText("topologyOrderer",data.orderer?.reachable?"ONLINE":"OFFLINE");
-  renderOrg("a",a);renderOrg("b",b);
+  renderOrg("a",a);renderOrg("b",b);renderAllNodes(data);renderServers();renderFleet(data);{const n=Object.keys(data.organisations||{}).length||2,o=(data.orderer&&data.orderer.nodes_total)||1;setText("netDetail",n+" hospitals · "+o+" orderer node"+(o>1?"s":""));setText("topoTag",n+" ORGANISATIONS");}
   const approvals=Object.entries(a.approvals||{}).map(([k,v])=>row(k,v?"APPROVED":"NOT APPROVED")).join("");
   $("aApprovals").innerHTML=approvals||'<div class="empty">No approval data</div>';
   setText("sessionState","● ADMIN SESSION ACTIVE");
@@ -197,11 +252,13 @@ async function refreshHardhat() {
   const online = nodes.filter(n => n.online);
   const agreement = String(s.agreement || "UNKNOWN").toUpperCase();
   setText("hhAgreement", agreement);
-  setText("hhOnline", `${online.length} / ${nodes.length || 3}`);
+  const total = s.total ?? (nodes.length || 3);
+  setText("hhOnline", `${online.length} / ${total}`);
   setText("hhHeight", s.height ?? "—");
-  setText("hhReplication", agreement === "MATCHED" && online.length === 3 ? "3 / 3 MATCHED" : `${online.length} / 3 ONLINE`);
+  setText("hhReplication", agreement === "MATCHED" && online.length === total ? `${total} / ${total} MATCHED` : `${online.length} / ${total} ONLINE`);
   setText("hhContract", s.contract || "Contract not deployed / gateway has no deployment record");
-  setText("hhError", s.note || (s.hint || "Gateway reachable; status received."));
+  const lb = s.last_block, mp = s.mempool;
+  setText("hhError", (s.note || (s.hint || "Gateway reachable; status received.")) + (s.finality_rule ? " Finality: " + s.finality_rule + "." : "") + (mp ? " Mempool: " + mp.pending + " waiting, " + mp.processed + " processed." : "") + (lb ? " Last block " + lb.block + ": proposer " + lb.proposer + ", " + lb.attesting_nodes + " nodes attested (" + lb.attesting_stake + "/" + lb.total_stake + " stake), " + (lb.finalized ? "FINAL" : "NOT FINAL") + "." : ""));
   $("hhAgreement").className = "big " + (agreement === "MATCHED" ? "good" : "bad");
 
   $("hhNodeRows").innerHTML = nodes.length ? nodes.map(n => {
@@ -229,7 +286,7 @@ async function refreshHardhat() {
   } catch (e) {
    $("hhBlockRows").innerHTML = `<tr><td colspan="5">${escapeHtml(e.message)}</td></tr>`;
   }
-  setText("hhUpdated", "Last checked: " + new Date().toLocaleTimeString());
+  setText("hhUpdated", "Last checked: " + new Date().toLocaleString());
  } catch (e) {
   setText("hhAgreement", "UNAVAILABLE");
   setText("hhOnline", "—");
@@ -357,7 +414,7 @@ function renderEvents(events) {
      return `<tr>
        <td>${i+1}</td>
        <td><strong>${escapeHtml(name)}</strong></td>
-       <td class="mono">${escapeHtml(id)}</td>
+       <td class="mono">${escapeHtml(id)}${/^[a-fA-F0-9]{64}$/.test(id)?` <button type="button" class="secondary" data-prove="${escapeHtml(id)}">Prove</button>`:""}</td>
        <td>${escapeHtml(org)}</td>
        <td>${escapeHtml(time)}</td>
        <td><div class="detail">${escapeHtml(details.slice(0,500))}</div></td>
@@ -392,8 +449,26 @@ $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();setText("message","Authenticating...");
  try {
   token=await login($("username").value.trim(),$("password").value);
-  $("password").value="";show("loginPanel",false);show("fabricLanding",false);show("dashboard",true);
-  show("headerRefresh",true);show("headerLogout",true);
+  $("password").value="";
+  let role="admin";
+  try{const pr=await fetch("/fabric/portal/me",{headers:{Authorization:"Bearer "+token}});
+   if(pr.ok){const pj=await pr.json();role=pj.role;}
+   else if(pr.status===403){role="admin";}
+   else{const pj=await pr.json().catch(()=>({}));if(pr.status===400||pr.status===404){role="staff-noprofile";window._portalErr=pj.detail;}}
+  }catch(_){}
+  show("loginPanel",false);show("fabricLanding",false);show("dashboard",true);
+  show("headerLogout",true);
+  document.body.dataset.role=role;
+  if(role!=="admin"){
+   document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("hidden",b.dataset.page!=="portal"));
+   show("headerRefresh",false);
+   setText("sessionState","● "+String(role==="staff-noprofile"?"STAFF":role).toUpperCase()+" SESSION ACTIVE");
+   openPage("portal");
+   window.dispatchEvent(new CustomEvent("fabric-portal-open",{detail:{token,role}}));
+   return;
+  }
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("hidden",b.dataset.page==="portal"));
+  show("headerRefresh",true);
   setText("sessionState","● ADMIN SESSION ACTIVE");
   start(window.healthcareInitialPage || "overview");
   window.healthcareInitialPage = "overview";
@@ -420,6 +495,28 @@ $("submitEvent").addEventListener("click",async()=>{
   $("eventDescription").value="";await loadEvents();await refresh();
  }catch{}finally{$("submitEvent").disabled=false;}
 });
+// Real block proof for one Fabric transaction (GET /admin/fabric/tx/{id}); nothing is simulated.
+async function proveTx(id) {
+ $("proofTx").value=id; show("proofResult",true);
+ const box=$("proofResult");
+ if(!/^[a-fA-F0-9]{64}$/.test(id)){box.textContent="A Fabric transaction ID is 64 hexadecimal characters.";return;}
+ box.textContent="Asking the Fabric peer for the block...";
+ try {
+  const r=await api("/admin/fabric/tx/"+id), t=r.transaction||{};
+  box.textContent=[
+   "Source: Hyperledger Fabric peer (not simulated)",
+   "Transaction ID: "+r.transaction_id,
+   "Channel: "+r.channel+"   Block: #"+r.block_number+"   Position in block: "+t.index+" of "+r.transactions_in_block,
+   "Validation: "+(t.validation||"unknown")+(t.validation==="VALID"?"  (committed to the ledger)":"  (NOT applied to world state)"),
+   "Block header hash (recomputed): "+r.block_header_hash,
+   "Previous block hash: "+r.block_previous_hash,
+   "Hash chain check: "+(r.hash_chain_verified?"PASSED":"FAILED")+" - "+r.hash_chain_rule,
+   "Chain height: "+r.chain_height
+  ].join("\n");
+ } catch(e){ box.textContent="PROOF UNAVAILABLE\n"+e.message; }
+}
+$("proofGo").addEventListener("click",()=>proveTx(($("proofTx").value||"").trim()));
+$("eventRows").addEventListener("click",e=>{const b=e.target.closest("[data-prove]");if(b)proveTx(b.dataset.prove);});
 $("loadConsent").addEventListener("click",async()=>{
  const id=$("consentPatient").value.trim();
  if(!id){$("consentResult").textContent="Enter a patient ID.";show("consentResult",true);return;}
@@ -441,7 +538,7 @@ $("requestAccess").addEventListener("click",async()=>{
  try {
   const result=await api("/admin/fabric/cross-hospital/access",{
    method:"POST",
-   body:JSON.stringify({patient_id,record_id})
+   body:JSON.stringify({patient_id,record_id,from_hospital:($("accessFrom")&&$("accessFrom").value)||"Hospital B"})
   });
   if(result.transaction_committed && result.decision_verified && result.access_allowed===true){
    box.className="result access-granted";
@@ -490,6 +587,7 @@ $("ipfsUploadForm").addEventListener("submit", async event => {
  form.append("patient_id", patient);
  form.append("record_id", record);
  form.append("file", file);
+ form.append("from_hospital", ($("ipfsFrom")&&$("ipfsFrom").value)||"Hospital A");
 
  button.disabled = true;
  box.className = "result";
@@ -538,7 +636,7 @@ $("ipfsUploadForm").addEventListener("submit", async event => {
  }
 });
 
-/* Real Hospital B authorization + IPFS binary retrieval */
+/* Real hospital authorization + IPFS binary retrieval (any hospital) */
 $("ipfsDownloadForm").addEventListener("submit", async event => {
  event.preventDefault();
 
@@ -552,7 +650,7 @@ $("ipfsDownloadForm").addEventListener("submit", async event => {
  button.disabled = true;
  box.className = "result";
  box.textContent =
-  "Hospital B is requesting access...\n" +
+  (($("ipfsDownloadFrom")&&$("ipfsDownloadFrom").value)||"Hospital B") + " is requesting access...\n" +
   "Checking Fabric authorization, consent and audit...\n" +
   "Retrieving the actual file from IPFS...";
  show("ipfsDownloadResult", true);
@@ -565,7 +663,8 @@ $("ipfsDownloadForm").addEventListener("submit", async event => {
     headers: {"Content-Type":"application/json"},
     body: JSON.stringify({
      patient_id: patient,
-     record_id: record
+     record_id: record,
+     from_hospital: ($("ipfsDownloadFrom")&&$("ipfsDownloadFrom").value)||"Hospital B"
     })
    }
   );
@@ -608,7 +707,7 @@ $("ipfsDownloadForm").addEventListener("submit", async event => {
   box.className = "result access-granted";
   box.textContent =
    "DOCUMENT RETRIEVED AND VERIFIED SUCCESSFULLY\n\n" +
-   "Hospital: HospitalBMSP\n" +
+   "Hospital: " + ((($("ipfsDownloadFrom")&&$("ipfsDownloadFrom").value)||"Hospital B").replace(/\s+/g,"")+"MSP") + "\n" +
    "Patient ID: " + patient + "\n" +
    "Record ID: " + record + "\n" +
    "Fabric authorization: " + authorization + "\n" +
@@ -644,4 +743,81 @@ $("ipfsDownloadForm").addEventListener("submit", async event => {
  const back=document.getElementById("backToHome"); if(back)back.addEventListener("click",home);
  document.querySelectorAll("[data-home],#brandHome").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();home();}));
  const cta=document.getElementById("accessDashboard"); if(cta)cta.addEventListener("click",()=>{const l=document.getElementById("loginPanel");if(l){l.classList.remove("hidden");l.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("username")?.focus();}});
+})();
+
+(() => {
+const $ = id => document.getElementById(id);
+const setText = (id, v) => { const el=$(id); if(el) el.textContent = v ?? "—"; };
+async function renderOnchain() {
+  const box=$("onchainBox"); if(!box) return;
+  try {
+    const list=await (await fetch("/ledger/onchain/anchors",{cache:"no-store"})).json();
+    box.textContent="";
+    setText("onchainTag", list.length ? list.length+" anchor(s)" : "none yet");
+    if(!list.length){ box.className="empty"; box.textContent="No anchor yet. Run foundry-ledger/scripts/anchor.sh with BACKEND_TOKEN set."; return; }
+    box.className="";
+    list.slice(0,5).forEach(a=>{
+      const d=document.createElement("div"); d.className="notice";
+      d.textContent=`${a.network} (chain ${a.chain_id}) · ${a.blocks} ledger blocks · root ${String(a.root).slice(0,12)}… · tx ${String(a.tx_hash).slice(0,12)}… · chain block ${a.block_number} · `;
+      if(a.explorer_url && /^https:\/\/[a-z.]*etherscan\.io\//.test(a.explorer_url)){ const l=document.createElement("a"); l.href=a.explorer_url; l.target="_blank"; l.rel="noopener noreferrer"; l.textContent="Etherscan"; d.appendChild(l); }
+      else d.appendChild(document.createTextNode("local chain"));
+      box.appendChild(d);
+    });
+  } catch(e){ setText("onchainTag","unavailable"); box.className="empty"; box.textContent="Could not load anchors: "+e.message; }
+}
+async function verifyOnchain() {
+  try {
+    const m=await (await fetch("/ledger/merkle",{cache:"no-store"})).json(); const v=await (await fetch("/ledger/onchain/verify/"+Math.max(0,m.blocks-1),{cache:"no-store"})).json(); if(v.detail) throw new Error(v.detail);
+    setText("onchainNote", v.anchored ? (v.verified_on_chain ? "VERIFIED by the smart contract: latest block is inside an anchored root." : "Root found but the proof did not verify.") : "Latest ledger state is NOT anchored yet. Anchor again.");
+  } catch(e){ setText("onchainNote","On-chain check unavailable: "+e.message); }
+}
+$("onchainVerify")?.addEventListener("click",verifyOnchain); renderOnchain();
+})();
+
+/* Hospital-to-hospital transfer panel */
+(() => {
+const $ = id => document.getElementById(id);
+const E = v => String(v == null ? "—" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rows = [], letters = [];
+function fill(sel, vals, cur) { if (!sel) return; sel.replaceChildren(); vals.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = "Hospital " + v; sel.appendChild(o); }); if (cur && vals.includes(cur)) sel.value = cur; }
+function hospLetters() { const s = $("accessFrom"); return s ? [...s.options].map(o => o.value.replace("Hospital ", "")) : ["A", "B"]; }
+async function load() {
+  if (!window.fabApi || !$("dsRow")) return;
+  try {
+    const r = await window.fabApi("/fabric/dataset/records?limit=15&q=" + encodeURIComponent($("dsSearch").value || ""));
+    rows = r.records; letters = hospLetters();
+    $("dsCount").textContent = r.total.toLocaleString() + " MATCHING";
+    $("dsBody").innerHTML = rows.map(x => `<tr><td>${E(x.row)}</td><td>${E(x.Name)}</td><td>${E(x.Age)}/${E(x.Gender)}</td><td>${E(x["Medical Condition"])}</td><td>${E(x.Hospital)}</td><td>${E(x.home_hospital)}</td></tr>`).join("");
+    const cur = $("dsRow").value; $("dsRow").replaceChildren();
+    rows.forEach(x => { const o = document.createElement("option"); o.value = x.row; o.textContent = "#" + x.row + " " + x.Name + " (home Hospital " + x.home_hospital + ")"; $("dsRow").appendChild(o); });
+    if (cur) $("dsRow").value = cur;
+    fill($("dsFrom"), letters, $("dsFrom").value); fill($("dsTo"), letters, $("dsTo").value || letters[1]);
+    if (!$("dsTo").value) $("dsTo").value = letters[Math.min(1, letters.length - 1)];
+  } catch (e) { $("dsInfo").textContent = "Records unavailable: " + e.message; }
+}
+function line(r) { return `<tr><td>${E(r.at ? new Date(r.at).toLocaleString() : "—")}</td><td>${E(r.from_hospital)} → ${E(r.to_hospital)}</td><td>${E(r.fabric_authorization)}</td><td>${E(r.integrity)}</td><td>${r.audit_verified ? "yes" : "no"}</td><td>${r.data_matches_row ? "<b class=good>MATCH</b>" : "<b class=bad>DIFFERENT</b>"}</td></tr>`; }
+async function one(row, from, to) { return window.fabApi("/fabric/dataset/transfer", { method: "POST", body: JSON.stringify({ row: Number(row), from_hospital: from, to_hospital: to }) }); }
+$("dsTransfer")?.addEventListener("click", async () => {
+  const out = $("dsResult"); out.innerHTML = "Running through Hyperledger Fabric…";
+  try {
+    const from = $("dsFrom").value, to = $("dsTo").value;
+    if (from === to) { out.textContent = "Pick two different hospitals."; return; }
+    const r = await one($("dsRow").value, from, to);
+    out.innerHTML = `<table><tr><th>Date and time</th><th>Transfer</th><th>Fabric consent</th><th>Integrity</th><th>Audit on ledger</th><th>Received data vs original</th></tr>${line(r)}</table>` +
+      `<pre class="mono" style="white-space:pre-wrap;overflow-wrap:anywhere">${E(JSON.stringify(r.received_preview, null, 2))}</pre>`;
+  } catch (e) { out.textContent = "Error: " + e.message; }
+});
+$("dsSearchBtn")?.addEventListener("click", load);
+$("dsSearch")?.addEventListener("keydown", e => { if (e.key === "Enter") load(); });
+$("dsSweep")?.addEventListener("click", async () => {
+  const out = $("dsResult"); const L = hospLetters(); const row = $("dsRow").value; let html = "", ok = 0, n = 0, total = L.length * (L.length - 1);
+  out.innerHTML = "";
+  for (const a of L) for (const b of L) {
+    if (a === b) continue;
+    n++; out.innerHTML = `Pair ${n} of ${total}: Hospital ${a} → Hospital ${b}…<table><tr><th>Date and time</th><th>Transfer</th><th>Fabric consent</th><th>Integrity</th><th>Audit on ledger</th><th>Received data vs original</th></tr>${html}</table>`;
+    try { const r = await one(row, a, b); if (r.success) ok++; html += line(r); } catch (e) { html += `<tr><td>${E(new Date().toLocaleString())}</td><td>${E(a)} → ${E(b)}</td><td colspan=4>${E(e.message)}</td></tr>`; }
+  }
+  out.innerHTML = `<b>${ok} of ${total} transfers verified</b> (every ordered hospital pair)<table><tr><th>Date and time</th><th>Transfer</th><th>Fabric consent</th><th>Integrity</th><th>Audit on ledger</th><th>Received data vs original</th></tr>${html}</table>`;
+});
+document.querySelector('[data-page="storage"]')?.addEventListener("click", () => setTimeout(load, 300));
 })();

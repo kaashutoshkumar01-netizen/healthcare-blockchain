@@ -42,7 +42,7 @@ ORDERER_CA = os.environ.get(
     "../blockchain-network/organizations/ordererOrganizations/healthcare.com/"
     "orderers/orderer.healthcare.com/msp/tlscacerts/tlsca.healthcare.com-cert.pem",
 )
-ORDERER_ADDRESS = "localhost:7050"
+ORDERER_ADDRESS = os.environ.get("FABRIC_ORDERER_ADDR", "localhost:7050")
 
 
 def _peer_env(org):

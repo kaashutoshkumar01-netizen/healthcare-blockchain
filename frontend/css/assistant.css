@@ -1,0 +1,74 @@
+/* AI assistant panel: uses the shared tokens (tokens.css) so it follows light/dark and the palette. */
+.ai-launch{position:fixed;right:16px;bottom:16px;z-index:60;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font:600 var(--fs-base) var(--font);box-shadow:var(--shadow);cursor:pointer}
+.ai-panel{position:fixed;right:16px;bottom:68px;z-index:60;width:min(400px,calc(100vw - 32px));height:min(560px,calc(100vh - 100px));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);font:var(--fs-base)/1.5 var(--font)}
+.ai-panel[hidden]{display:none}
+.ai-head{display:flex;justify-content:space-between;align-items:center;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+.ai-x{border:0;background:transparent;color:var(--ink);font-size:22px;line-height:1;min-width:36px;min-height:36px;cursor:pointer}
+.ai-log{flex:1;overflow:auto;padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2)}
+.ai-msg{max-width:88%;padding:var(--space-2) var(--space-3);border-radius:var(--radius);white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-me{align-self:flex-end;background:var(--accent);color:var(--on-accent)}
+.ai-bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.ai-sys{align-self:center;font-size:var(--fs-xs);color:var(--mute)}
+.ai-err{border-color:var(--danger);color:var(--danger)}
+.ai-media{display:block;max-width:100%;border-radius:var(--radius-sm);background:#fff}
+.ai-cap{font-size:var(--fs-xs);color:var(--mute);margin-top:var(--space-1)}
+.ai-note{padding:0 var(--space-3) var(--space-2);font-size:var(--fs-xs);color:var(--mute)}
+.ai-send:disabled{opacity:.6;cursor:wait}
+.ai-launch:focus-visible,.ai-ico:focus-visible,.ai-send:focus-visible,.ai-x:focus-visible,.ai-mi:focus-visible,.ai-chipx:focus-visible,.ai-box textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+@media print{.ai-launch,.ai-panel{display:none}}
+/* Pages with a global "all buttons are green" rule (Fabric dashboard): keep unselected tabs and the close button quiet. */
+.ai-panel.ai-panel.ai-panel .ai-head button.ai-x{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel .ai-head button.ai-x{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.ai-panel.ai-panel.ai-panel .ai-head button.ai-x{border-color:transparent!important;padding:0!important;min-height:36px}
+body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel .ai-head button.ai-x{border-color:transparent!important;padding:0!important;min-height:36px}
+
+/* Composer: text box with a "+" menu, voice typing and a language menu underneath, like a chat reply box */
+.ai-chips{display:flex;flex-wrap:wrap;gap:var(--space-1);padding:0 var(--space-3) var(--space-2)}
+.ai-chips[hidden]{display:none}
+.ai-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:var(--fs-sm);max-width:100%}
+.ai-thumb{width:22px;height:22px;object-fit:cover;border-radius:4px}
+.ai-sure{display:block;width:100%;font-size:var(--fs-xs);color:var(--mute)}
+.ai-box{position:relative;margin:0 var(--space-3) var(--space-3);border:1px solid var(--line);border-radius:20px;background:var(--bg);padding:6px 8px 6px 14px}
+.ai-box:focus-within{border-color:var(--accent)}
+.ai-box textarea{display:block;width:100%;box-sizing:border-box;resize:none;min-height:44px;max-height:140px;padding:8px 44px 4px 0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit}
+.ai-box textarea:focus-visible{outline:0}
+.ai-bar{display:flex;align-items:center;gap:2px;margin-left:-8px}
+.ai-langtag{font-size:var(--fs-xs);color:var(--mute);margin-left:2px}
+.ai-send{position:absolute;right:8px;top:8px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer}
+.ai-send:not(:disabled):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ai-send:disabled{opacity:.5;cursor:wait}
+.ai-ico{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:36px;height:36px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.ai-ico:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ai-ico.on{color:var(--on-accent);background:var(--danger,#b42318)}
+.ai-chev{width:14px;height:14px}
+.ai-menu{position:absolute;left:6px;bottom:calc(100% + 6px);z-index:5;width:min(300px,calc(100% - 12px));max-height:min(340px,55vh);overflow:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.ai-menu[hidden]{display:none}
+.ai-lmenu{left:auto;right:6px;width:min(250px,calc(100% - 12px))}
+.ai-mi{display:flex;flex-direction:column;align-items:flex-start;gap:0;width:100%;box-sizing:border-box;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:left;font:var(--fs-base) var(--font);text-decoration:none;cursor:pointer}
+.ai-mi:hover,.ai-mi:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ai-mi-t{font-weight:600}
+.ai-mi-h{font-size:var(--fs-xs);color:var(--mute)}
+.ai-sub{padding-left:10px;border-left:2px solid var(--line);margin:2px 0 2px 10px}
+.ai-sub[hidden]{display:none}
+.ai-sep{height:1px;background:var(--line);margin:4px 2px}
+.ai-mh{padding:6px 10px;font-size:var(--fs-xs);color:var(--mute)}
+.ai-card{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm)}
+.ai-h2{margin-top:var(--space-2)}
+.ai-kv{display:flex;gap:8px}
+.ai-k{flex:0 0 38%;color:var(--mute)}
+.ai-v{flex:1;overflow-wrap:anywhere}
+.ai-text{white-space:pre-wrap}
+.ai-dl{display:inline-block;margin-top:var(--space-1);color:var(--accent);font-weight:600}
+video.ai-media{width:100%}
+/* Pages with a global "all buttons are green" rule (Fabric dashboard) */
+.ai-panel.ai-panel.ai-panel button.ai-ico,.ai-panel.ai-panel.ai-panel button.ai-send,.ai-panel.ai-panel.ai-panel button.ai-mi,.ai-panel.ai-panel.ai-panel button.ai-chipx{background:transparent!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;min-height:0!important}
+body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel button.ai-ico,body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel button.ai-send,body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel button.ai-mi,body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel button.ai-chipx{background:transparent!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;min-height:0!important}
+.ai-panel.ai-panel.ai-panel button.ai-send{color:var(--mute)!important}
+body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel button.ai-send{color:var(--mute)!important}
+.ai-panel.ai-panel.ai-panel button.ai-ico.on{background:var(--danger,#b42318)!important;color:#fff!important}
+body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel button.ai-ico.on{background:var(--danger,#b42318)!important;color:#fff!important}
+.ai-panel.ai-panel.ai-panel button.ai-ico:hover,.ai-panel.ai-panel.ai-panel button.ai-mi:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel button.ai-ico:hover,body[data-hc] .ai-panel.ai-panel.ai-panel.ai-panel button.ai-mi:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+.ai-chipx{border:0;background:transparent;color:var(--ink);font-size:16px;line-height:1;min-width:24px;height:24px;cursor:pointer}
+
+.ai-file{display:none!important}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,8 +29,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 #page-storage .node{max-width:100%}
 @media(max-width:720px){.nav button:hover{transform:none}}
 </style>
-  <link rel="stylesheet" href="css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
-  <link rel="stylesheet" href="css/hyperledger-command-center.css">
+  <link rel="stylesheet" href="/app/css/healthcare-unified-ui.css" data-healthcare-unified-ui="1">
+  <link rel="stylesheet" href="/app/css/hyperledger-command-center.css">
 
 <style id="hyperledger-all-sections-dropdown">
 #hld-menu-wrap{position:relative;display:inline-block;z-index:99999;margin:8px}
@@ -93,8 +93,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 @media(max-width:760px){#authentication-reference-design .ard-header{align-items:flex-start;flex-direction:column}#authentication-reference-design .ard-session{flex-wrap:wrap}#authentication-reference-design .ard-hero{grid-template-columns:1fr;padding:42px 6%}#authentication-reference-design .ard-features,#authentication-reference-design .ard-info{grid-template-columns:1fr}#authentication-reference-design .ard-nav{gap:18px}}
 </style>
 
+<link rel="stylesheet" href="/app/css/tokens.css">
+<link rel="stylesheet" href="/app/css/hc-shared.css">
+<link rel="stylesheet" href="/app/css/assistant.css">
+
 </head>
-<body>
+<body data-hc="fabric">
 <div class="shell">
 
 <div id="fabricLanding">
@@ -108,22 +112,17 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
   <div>
     <span class="pill">Hyperledger Fabric 2 · channel healthchannel</span>
     <h1>Hospital blockchain <em>command center</em></h1>
-    <p class="lead">Monitor two hospitals on one permissioned network. Submit and query real chaincode transactions, enforce consent across hospitals, and verify off-chain records against their on-chain hash.</p>
+    <p class="lead">Monitor every hospital (5 to 7 and more) on one permissioned network. Submit and query real chaincode transactions, enforce consent across hospitals, and verify off-chain records against their on-chain hash.</p>
     <div class="btns"><a class="cta" id="goFabric" href="/fabric-dashboard">Open Fabric dashboard</a><a class="ghost" href="/hardhat-dashboard">Hardhat nodes</a></div>
     <p class="hint2">Administrator sign-in required. Private medical records stay off-chain.</p>
   </div>
-  <svg class="topo" viewBox="0 0 440 330" role="img" aria-label="Network: two hospital organisations with peers, one Raft orderer and the shared channel">
-    <rect x="1" y="1" width="438" height="328" rx="16" class="frame"/>
-    <rect x="20" y="30" width="170" height="150" rx="12" class="org"/><text x="105" y="52" class="t b">HospitalAMSP</text>
-    <rect x="250" y="30" width="170" height="150" rx="12" class="org"/><text x="335" y="52" class="t b">HospitalBMSP</text>
-    <rect x="45" y="70" width="120" height="44" rx="8" class="peer"/><text x="105" y="90" class="t">peer0.hospitala</text><text x="105" y="106" class="t s">:17051</text>
-    <rect x="275" y="70" width="120" height="44" rx="8" class="peer"/><text x="335" y="90" class="t">peer0.hospitalb</text><text x="335" y="106" class="t s">:18051</text>
-    <rect x="45" y="126" width="120" height="38" rx="8" class="cc"/><text x="105" y="150" class="t s">chaincode healthcare</text>
-    <rect x="275" y="126" width="120" height="38" rx="8" class="cc"/><text x="335" y="150" class="t s">chaincode healthcare</text>
-    <path d="M105 180 V230 H200 M335 180 V230 H240" class="ln"/>
-    <rect x="160" y="212" width="120" height="44" rx="8" class="ord"/><text x="220" y="232" class="t">Raft orderer</text><text x="220" y="248" class="t s">:7050</text>
-    <text x="220" y="292" class="t s">AND endorsement: both hospitals sign every write</text>
-    <text x="220" y="312" class="t s">channel: healthchannel</text>
+  <svg class="topo" viewBox="0 0 520 330" role="img" aria-label="Network: several hospital organisations, each with a peer and chaincode, a Raft orderer cluster and the shared channel">
+    <rect x="1" y="1" width="518" height="328" rx="16" class="frame"/>
+    <rect x="10" y="30" width="92" height="120" rx="10" class="org"/><text x="56" y="50" class="t b">Hospital A</text><rect x="18" y="62" width="76" height="34" rx="6" class="peer"/><text x="56" y="83" class="t s">peer + ledger</text><rect x="18" y="104" width="76" height="32" rx="6" class="cc"/><text x="56" y="124" class="t s">chaincode</text><rect x="110" y="30" width="92" height="120" rx="10" class="org"/><text x="156" y="50" class="t b">Hospital B</text><rect x="118" y="62" width="76" height="34" rx="6" class="peer"/><text x="156" y="83" class="t s">peer + ledger</text><rect x="118" y="104" width="76" height="32" rx="6" class="cc"/><text x="156" y="124" class="t s">chaincode</text><rect x="210" y="30" width="92" height="120" rx="10" class="org"/><text x="256" y="50" class="t b">Hospital C</text><rect x="218" y="62" width="76" height="34" rx="6" class="peer"/><text x="256" y="83" class="t s">peer + ledger</text><rect x="218" y="104" width="76" height="32" rx="6" class="cc"/><text x="256" y="124" class="t s">chaincode</text><rect x="310" y="30" width="92" height="120" rx="10" class="org"/><text x="356" y="50" class="t b">Hospital D</text><rect x="318" y="62" width="76" height="34" rx="6" class="peer"/><text x="356" y="83" class="t s">peer + ledger</text><rect x="318" y="104" width="76" height="32" rx="6" class="cc"/><text x="356" y="124" class="t s">chaincode</text><rect x="410" y="30" width="92" height="120" rx="10" class="org"/><text x="456" y="50" class="t b">Hospital E</text><rect x="418" y="62" width="76" height="34" rx="6" class="peer"/><text x="456" y="83" class="t s">peer + ledger</text><rect x="418" y="104" width="76" height="32" rx="6" class="cc"/><text x="456" y="124" class="t s">chaincode</text>
+    <path d="M56 150 V200 M156 150 V200 M256 150 V200 M356 150 V200 M456 150 V200 M56 200 H456" class="ln"/>
+    <rect x="130" y="212" width="260" height="44" rx="8" class="ord"/><text x="260" y="232" class="t">Raft orderer cluster (3 nodes)</text><text x="260" y="248" class="t s">majority must be alive</text>
+    <text x="260" y="284" class="t s">a majority of hospitals endorse every write</text>
+    <text x="260" y="306" class="t s">channel: healthchannel · up to 8 hospitals</text>
   </svg>
 </div></section>
 
@@ -148,8 +147,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 
 <section id="capabilities" class="sec alt"><div class="in split">
   <div><h2>Real transactions, not a mock-up</h2>
-  <p>Writes go through the Fabric peer CLI to both hospitals' peers and wait for commit. Reads come from the committed ledger. The page shows what the network returns.</p>
-  <ul class="list"><li>Two-organisation AND endorsement</li><li>Raft ordering service</li><li>Chaincode run as an external service (ccaas)</li><li>Admin-only, session-protected API</li></ul></div>
+  <p>Writes go through the Fabric peer CLI to the endorsing hospitals' peers and wait for commit. Reads come from the committed ledger. The page shows what the network returns.</p>
+  <ul class="list"><li>Majority endorsement across 2 to 8 hospitals</li><li>Raft ordering service</li><li>Chaincode run as an external service (ccaas)</li><li>Admin-only, session-protected API</li></ul></div>
   <pre class="code" aria-label="Example transaction">{
   "success": true,
   "function": "RecordEvent",
@@ -227,8 +226,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 </div>
 
 <form id="loginForm">
-  <div class="field"><label>USERNAME</label><input id="username" autocomplete="username" required></div>
-  <div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <div class="field"><label>USERNAME</label><input id="username" aria-label="Administrator username" autocomplete="username" required></div>
+  <div class="field"><label>PASSWORD</label><input id="password" aria-label="Password" type="password" autocomplete="current-password" required></div>
   <button type="submit">Authenticate and continue →</button>
  </form><div id="message"></div>
 </section>
@@ -237,6 +236,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
  <aside class="panel sidebar">
   <h3>WORKSPACE</h3>
   <nav class="nav">
+   <button class="hidden" data-page="portal" id="navPortal">▤ My records</button>
    <button class="active" data-page="overview">◈ Network overview</button>
    <button data-page="topology">⌘ Network topology</button>
    <button data-page="hospitals">▣ Hospital management</button>
@@ -258,54 +258,92 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 
   <section class="page" id="page-overview">
    <div class="cards">
-    <div class="panel metric"><div class="label">Fabric network</div><div class="value" id="network">—</div><div class="detail">Two organisations</div></div>
-    <div class="panel metric"><div class="label">Orderer</div><div class="value" id="orderer">—</div><div class="detail">127.0.0.1:7050</div></div>
+    <div class="panel metric"><div class="label">Fabric network</div><div class="value" id="network">—</div><div class="detail" id="netDetail">Two organisations</div></div>
+    <div class="panel metric"><div class="label">Orderer</div><div class="value" id="orderer">—</div><div class="detail">127.0.0.1:17050</div></div>
     <div class="panel metric"><div class="label">Channel</div><div class="value" id="channel">—</div><div class="detail">Shared ledger</div></div>
     <div class="panel metric"><div class="label">Chaincode</div><div class="value" id="chaincode">—</div><div class="detail">Healthcare contract</div></div>
     <div class="panel metric"><div class="label">Ledger consistency</div><div class="value" id="consistency">—</div><div class="detail">Peer hash comparison</div></div>
    </div>
    <div class="grid2">
-    <section class="panel"><div class="panel-head"><h2>Network topology</h2><span class="tag">2 ORGANISATIONS</span></div><div class="topology">
-     <div class="node"><div class="node-icon">🏥</div><strong>Hospital A</strong><span id="topA">Peer status pending</span></div>
-     <div><div class="link">↔ gRPC / TLS ↔</div><div class="node"><div class="node-icon">▤</div><strong>Orderer</strong><span id="topOrderer">Pending</span></div><div class="link">healthchannel</div></div>
-     <div class="node"><div class="node-icon">🏥</div><strong>Hospital B</strong><span id="topB">Peer status pending</span></div>
-    </div></section>
+    <section class="panel"><div class="panel-head"><h2>Network topology</h2><span class="tag" id="topoTag">— ORGANISATIONS</span></div><div class="nodes-grid" id="topoGrid"><div class="empty">Waiting for the network status...</div></div><div class="notice" id="topoOrderer2">Orderer: pending</div></section>
     <section class="panel"><div class="panel-head"><h2>Ledger verification</h2><span class="tag">LIVE QUERY</span></div>
-     <div class="statline"><span>Hospital A height</span><strong id="aHeight">—</strong></div>
-     <div class="statline"><span>Hospital B height</span><strong id="bHeight">—</strong></div>
-     <div class="statline"><span>Hospital A / B hash</span><strong id="hashMatch">—</strong></div>
+     <div id="heightRows"></div>
+     <div class="statline"><span>All hospital hashes</span><strong id="hashMatch">—</strong></div>
      <div class="statline"><span>Last checked</span><strong id="checked">—</strong></div>
     </section>
    </div>
-   <div class="grid2">
-    <section class="panel"><div class="panel-head"><h2>Hospital A monitoring</h2><span class="tag">HOSPITALAMSP</span></div><div id="aSummary"></div></section>
-    <section class="panel"><div class="panel-head"><h2>Hospital B monitoring</h2><span class="tag">HOSPITALBMSP</span></div><div id="bSummary"></div></section>
-   </div>
+   <div class="grid2" id="hospSummaries"></div>
+   <section class="panel" id="allNodesPanel"><div class="panel-head"><h2>All nodes</h2><span class="tag" id="nodesTag">—</span></div>
+    <div class="nodes-grid" id="allNodes" data-hide-backend-instances="true"><div class="empty">Waiting for the network status...</div></div>
+    <div class="notice" id="nodesNote">—</div>
+    <div class="notice" id="serversNote">—</div></section>
+   <section class="panel" id="onchainPanel"><div class="panel-head"><h2>Public chain anchor</h2><span class="tag" id="onchainTag">—</span></div>
+    <div id="onchainBox" class="empty">Loading anchors...</div>
+    <div class="row"><button class="secondary" id="onchainVerify" type="button">Ask the chain: is the latest block anchored?</button> <a href="merkle.html">Merkle proof page</a></div>
+    <div class="notice" id="onchainNote">Only a hash goes on-chain (Sepolia / Foundry / Hardhat), never patient data.</div></section>
    <section class="panel"><div class="panel-head"><h2>Recent Fabric events</h2><button class="secondary" data-go="transactions">Open explorer →</button></div><div id="recentEvents" class="empty">Load transaction events to view recent activity.</div></section>
   </section>
 
+  <section class="page hidden" id="page-portal">
+   <section class="panel" id="portalPanel">
+    <div class="panel-head"><h2 id="pfTitle">My Fabric records</h2><span class="tag" id="pfTag">—</span></div>
+    <div class="notice" id="pfInfo">Loading…</div>
+    <div id="pfEnable" class="hidden">
+     <div class="notice">Your record is not on the Fabric channel yet. Choose which hospitals may read it. Later changes need your own Fabric certificate.</div>
+     <div class="toolbar" id="pfHosp"></div>
+     <div class="toolbar"><button id="pfEnableBtn" type="button">Enable my Fabric record</button></div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Patient</th><th>Record</th><th>File</th><th>Size</th><th>Storage</th><th></th></tr></thead><tbody id="pfBody"><tr><td colspan="6" class="empty">No records</td></tr></tbody></table></div>
+    <div class="grid2" style="margin-top:12px">
+     <div class="field"><label>RECORD</label><select id="pfRec"></select></div>
+     <div class="field"><label>SEND TO HOSPITAL</label><select id="pfTo"></select></div>
+    </div>
+    <div class="toolbar"><button id="pfOpen" type="button">Access record</button><button id="pfSend" type="button">Transfer through Fabric</button><button id="pfAudit" type="button" class="secondary">Show audit trail</button></div>
+    <details class="notice" style="margin-top:10px"><summary>Upload a record</summary>
+     <div class="grid2" style="margin-top:8px"><div class="field"><label>PATIENT ID</label><input id="pfUpPid" maxlength="40"></div><div class="field"><label>RECORD ID</label><input id="pfUpRid" maxlength="80" placeholder="e.g. REPORT-1"></div></div>
+     <div class="toolbar"><input type="file" id="pfUpFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.txt"><button id="pfUpBtn" type="button">Encrypt and upload</button></div>
+    </details>
+    <div id="pfSamplePatient" class="hidden notice" style="margin-top:10px">Sample health record: <button id="pfSampleBtn" type="button">Load my sample record</button> <span class="muted">adds a sample record to your own Fabric record, then you can access and transfer it.</span></div>
+    <div id="pfSampleStaff" class="hidden" style="margin-top:10px">
+     <div class="toolbar"><input id="pfDsQ" placeholder="Search sample records by name or condition" maxlength="60"><button id="pfDsGo" type="button">Search</button><span class="tag" id="pfDsCount"></span></div>
+     <div style="overflow-x:auto"><table><thead><tr><th>Row</th><th>Name</th><th>Age/Sex</th><th>Condition</th><th>Home</th><th>On Fabric</th><th></th></tr></thead><tbody id="pfDsBody"></tbody></table></div>
+    </div>
+    <div id="pfResult" class="empty">Nothing run yet.</div>
+    <div id="pfProof" class="hidden notice" style="margin-top:10px"></div>
+   </section>
+
+   <section class="panel" id="pfSecure">
+    <div class="panel-head"><h2>How a transfer is secured</h2><span class="tag">WHAT · WHY · HOW · WHERE</span></div>
+    <ol class="muted" style="line-height:1.7;padding-left:18px">
+     <li><b>Hash is created</b> in the backend when a record is uploaded: SHA-256 of the file. The file itself is AES-GCM encrypted and stored off-chain (IPFS / MinIO). Nothing readable goes on the ledger.</li>
+     <li><b>Block is created</b> when the chaincode transaction <code>CreateMedicalRecord</code> (hash + pointer) is endorsed by several hospital peers, ordered by the Raft orderers into a block, and committed by every peer. Each block header stores the previous block's hash, so history cannot be edited silently.</li>
+     <li><b>Transfer = a transaction.</b> <code>RequestCrossBorderAccess</code> makes the chaincode check the patient's on-chain consent for the receiving hospital. Result <b>ACCEPTED</b> (allowed) or <b>REJECTED</b> (denied); both are written to the ledger as audit entries with a transaction id.</li>
+     <li><b>Receiving hospital verifies:</b> it downloads the encrypted file, decrypts it with its own key and accepts it only if SHA-256 equals the hash on the ledger (<i>SHA256-VERIFIED</i>). A changed file is rejected.</li>
+     <li><b>Who validates:</b> the endorsing peers simulate the transaction, the orderers sequence it, every peer validates it (validation code <i>VALID</i>) before commit. Use <i>Prove on ledger</i> below to see the block number and hashes.</li>
+    </ol>
+   </section>
+
+   <section class="panel" id="pfNet">
+    <div class="panel-head"><h2>Network status</h2><span class="tag" id="pfNetTag">—</span></div>
+    <div id="pfNetBody" class="muted">Loading…</div>
+   </section>
+
+   <section class="panel" id="pfLedger">
+    <div class="panel-head"><h2>Ledger activity (my records)</h2><button id="pfLedgerRefresh" type="button" class="secondary">Refresh</button></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Patient</th><th>Action</th><th>By</th><th>Transaction</th><th></th></tr></thead><tbody id="pfLedgerBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+   </section>
+  </section>
+
   <section class="page hidden" id="page-topology">
-   <div class="panel"><div class="panel-head"><h2>Two-organisation Fabric topology</h2><span class="tag">TLS ENABLED</span></div><div class="topology">
-    <div class="node"><div class="node-icon">🏥</div><strong>Hospital A</strong><span>HospitalAMSP</span><div class="link">Peer 127.0.0.1:17051</div><span id="topologyA">—</span><div class="link">Chaincode service :10599</div></div>
-    <div><div class="link">Endorsement · Ordering · Commit</div><div class="node"><div class="node-icon">▤</div><strong>Orderer</strong><span>127.0.0.1:7050</span><div id="topologyOrderer">—</div><div class="link">Channel: healthchannel</div><div class="link">Chaincode: healthcare</div></div></div>
-    <div class="node"><div class="node-icon">🏥</div><strong>Hospital B</strong><span>HospitalBMSP</span><div class="link">Peer 127.0.0.1:18051</div><span id="topologyB">—</span><div class="link">Chaincode service :10598</div></div>
-   </div></div>
-   <div class="grid2" style="margin-top:14px"><div class="panel"><h2>Endorsement policy</h2><p class="muted">Both hospital organisations must endorse transactions under the configured two-organisation policy.</p><div id="aApprovals"></div></div><div class="panel"><h2>Network configuration</h2><div class="statline"><span>Channel</span><strong>healthchannel</strong></div><div class="statline"><span>Chaincode</span><strong>healthcare</strong></div><div class="statline"><span>Orderer</span><strong>127.0.0.1:7050</strong></div><div class="statline"><span>Transport</span><strong>TLS</strong></div></div></div>
+   <div class="panel"><div class="panel-head"><h2>Fabric topology</h2><span class="tag">TLS ENABLED</span></div><div class="nodes-grid" id="topoPage"><div class="empty">Waiting for the network status...</div></div>
+   <div class="grid2" style="margin-top:14px"><div class="panel"><h2>Endorsement policy</h2><p class="muted"><span id="policyText">Endorsement policy loads from the running network.</span></p><div id="aApprovals"></div></div><div class="panel"><h2>Network configuration</h2><div class="statline"><span>Channel</span><strong>healthchannel</strong></div><div class="statline"><span>Chaincode</span><strong>healthcare</strong></div><div class="statline"><span>Orderer</span><strong>127.0.0.1:17050</strong></div><div class="statline"><span>Transport</span><strong>TLS</strong></div></div></div>
   </section>
 
 
   <section class="page hidden" id="page-hospitals">
-   <div class="grid2">
-    <section class="panel">
-     <div class="panel-head"><h2>Hospital A</h2><span class="tag">HospitalAMSP</span></div>
-     <div id="aDetail"></div>
-    </section>
-    <section class="panel">
-     <div class="panel-head"><h2>Hospital B</h2><span class="tag">HospitalBMSP</span></div>
-     <div id="bDetail"></div>
-    </section>
-   </div>
-   <div class="notice">Both hospitals are monitored using the authenticated Fabric status API. Status values are refreshed from the running network.</div>
+   <div class="panel"><div class="panel-head"><h2>All hospitals</h2><span class="tag" id="hospTag">—</span></div><div class="nodes-grid" id="hospGrid"><div class="empty">Waiting for the network status...</div></div></div>
+   <div class="grid2" id="hospDetails"></div>
+   <div class="notice">Every hospital is monitored using the authenticated Fabric status API. Status values are refreshed from the running network.</div>
   </section>
 
   <section class="page hidden" id="page-hospitalA"><div class="panel"><div class="panel-head"><h2>Hospital A peer monitor</h2><span class="tag">HospitalAMSP</span></div><div id="aPeerDetail"></div></div></section>
@@ -315,6 +353,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
    <div class="panel"><div class="panel-head"><h2>Live transaction explorer</h2><span class="tag">ON-CHAIN QUERY</span></div>
     <div class="toolbar"><input id="eventFilter" placeholder="Filter by event type or transaction text"><button id="loadEvents">Load Fabric events</button></div>
     <div id="eventCount" class="sub">Not queried yet</div><div class="table-wrap"><table><thead><tr><th>#</th><th>Event</th><th>Transaction ID</th><th>Organisation</th><th>Timestamp</th><th>Details</th></tr></thead><tbody id="eventRows"><tr><td colspan="6" class="empty">Click Load Fabric events.</td></tr></tbody></table></div>
+   </div>
+   <div class="panel" style="margin-top:14px"><div class="panel-head"><h2>Prove a transaction on the ledger</h2><span class="tag">BLOCK PROOF</span></div>
+    <div class="sub">Paste a transaction ID (or press Prove in the table). The peer returns the block that holds it; the header hash is recomputed here and checked against the chain.</div>
+    <div class="toolbar"><input id="proofTx" placeholder="64-character transaction ID" autocomplete="off" spellcheck="false"><button id="proofGo" type="button">Verify on Fabric</button></div>
+    <pre id="proofResult" class="result hidden"></pre>
    </div>
    <div class="panel" style="margin-top:14px"><div class="panel-head"><h2>Submit dashboard audit transaction</h2><span class="tag">REAL INVOKE</span></div><div class="notice">This submits a generic DASHBOARD_AUDIT event to the Fabric ledger. Do not enter patient medical information here.</div><div class="field"><label>Audit description</label><input id="eventDescription" maxlength="300" placeholder="Example: Administrator verified network integrity"></div><button id="submitEvent">Submit to Fabric</button><div id="eventResult" class="result hidden"></div></div>
   </section>
@@ -327,8 +370,9 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
   </section>
 
   <section class="page hidden" id="page-crossAccess">
-   <div class="panel"><div class="panel-head"><h2>Cross-hospital access request</h2><span class="tag">HOSPITAL B → FABRIC</span></div>
-    <div class="notice">Submits RequestCrossBorderAccess using the Hospital B administrator identity. The chaincode checks the patient's on-chain consent. A denied request is still a real chaincode outcome if the transaction is successfully committed.</div>
+   <div class="panel"><div class="panel-head"><h2>Cross-hospital access request</h2><span class="tag" id="accessTag">ANY HOSPITAL → FABRIC</span></div>
+    <div class="notice">Submits RequestCrossBorderAccess using the administrator identity of the hospital you pick (default Hospital B). The chaincode checks the patient's on-chain consent. A denied request is still a real chaincode outcome if the transaction is successfully committed.</div>
+    <div class="formrow"><div class="field"><label>REQUESTING HOSPITAL</label><select id="accessFrom"><option value="Hospital B">Hospital B</option></select></div></div>
     <div class="formrow"><div class="field"><label>FABRIC PATIENT ID</label><input id="accessPatient" placeholder="Patient ID"></div><div class="field"><label>RECORD ID</label><input id="accessRecord" placeholder="Record ID"></div></div>
     <button id="requestAccess">Submit access request</button><div id="accessResult" class="result hidden"></div>
    </div>
@@ -347,13 +391,14 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
     <section class="panel">
      <div class="panel-head">
       <h2>Upload medical record</h2>
-      <span class="tag">HOSPITAL A → IPFS + FABRIC</span>
+      <span class="tag" id="upTag">ANY HOSPITAL → IPFS + FABRIC</span>
      </div>
      <div class="notice">
       Upload a PDF, JPEG, PNG, WebP or text file (maximum 5 MB).
       IPFS stores the file. Hyperledger Fabric stores its CID and SHA-256 metadata.
      </div>
      <form id="ipfsUploadForm">
+      <div class="field"><label>UPLOADING HOSPITAL</label><select id="ipfsFrom"><option value="Hospital A">Hospital A</option></select></div>
       <div class="field">
        <label>FABRIC PATIENT ID</label>
        <input id="ipfsPatient" required maxlength="100" placeholder="Example: 2">
@@ -364,7 +409,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
       </div>
       <div class="field">
        <label>SELECT MEDICAL DOCUMENT</label>
-       <input id="ipfsFile" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.txt">
+       <input id="ipfsFile" aria-label="Document to upload" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.txt">
       </div>
       <button id="ipfsUploadButton" type="submit">Upload to IPFS + Commit to Fabric</button>
      </form>
@@ -374,14 +419,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
     <section class="panel">
      <div class="panel-head">
       <h2>Verified cross-hospital retrieval</h2>
-      <span class="tag">HOSPITAL B → IPFS</span>
+      <span class="tag">ANY HOSPITAL ← IPFS</span>
      </div>
      <div class="notice">
-      Hospital B submits an access request. The backend verifies Fabric authorization,
+      The hospital you pick submits an access request. The backend verifies Fabric authorization,
       patient consent and the audit event before retrieving the actual IPFS file.
       The downloaded bytes must match the SHA-256 hash stored on Fabric.
      </div>
      <form id="ipfsDownloadForm">
+      <div class="field"><label>REQUESTING HOSPITAL</label><select id="ipfsDownloadFrom"><option value="Hospital B">Hospital B</option></select></div>
       <div class="field">
        <label>FABRIC PATIENT ID</label>
        <input id="ipfsDownloadPatient" required placeholder="Example: 2">
@@ -459,6 +505,20 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
     </section>
    </div>
 
+   <section class="panel" id="datasetPanel">
+    <div class="panel-head"><h2>Hospital-to-hospital record transfer</h2><span class="tag" id="dsTag">ANY → ANY</span></div>
+    <div class="notice" id="dsInfo">Pick a patient record, a sending hospital and a receiving hospital. The record is encrypted, stored off-chain, its SHA-256 is committed on Fabric, and the receiving hospital must pass the chaincode consent check. The received data is then compared with the original.</div>
+    <div class="toolbar"><input id="dsSearch" placeholder="Search patient name, condition or hospital" maxlength="60"><button id="dsSearchBtn" type="button">Search</button><span class="tag" id="dsCount"></span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Record</th><th>Patient</th><th>Age/Sex</th><th>Condition</th><th>Hospital</th><th>Fabric home</th></tr></thead><tbody id="dsBody"></tbody></table></div>
+    <div class="grid2" style="margin-top:12px">
+     <div class="field"><label>PATIENT RECORD</label><select id="dsRow"></select></div>
+     <div class="field"><label>SENDING HOSPITAL</label><select id="dsFrom"></select></div>
+     <div class="field"><label>RECEIVING HOSPITAL</label><select id="dsTo"></select></div>
+    </div>
+    <div class="toolbar"><button id="dsTransfer" type="button">Transfer through Fabric</button><button id="dsSweep" type="button">Run every hospital pair</button></div>
+    <div id="dsResult" class="empty">No transfer run yet.</div>
+   </section>
+
    <div class="notice">
     Research limitation: the current implementation demonstrates blockchain authorization and access to off-chain metadata. The live dashboard supports IPFS document upload, Fabric CID and SHA-256 metadata commitment, consent-controlled cross-hospital retrieval, audit verification and downloaded-file SHA-256 verification. MinIO is optional and is not configured.
    </div>
@@ -531,7 +591,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 </div>
 </div>
 <script src="/app/js/fabric-dashboard.js"></script>
-<script src="js/hyperledger-landing-navigation.js" defer></script>
+<script src="/app/js/fabric-portal.js"></script>
+<script src="/app/js/hyperledger-landing-navigation.js" defer></script>
 
 
 
@@ -576,6 +637,38 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
     dashboard.classList.add("hidden");
     actions.style.display = "none";
   });
+})();
+</script>
+
+<script src="/app/js/assistant-widget.js" defer></script>
+
+
+
+
+
+
+
+<script id="hide-backend-server-count">
+(() => {
+  function clean() {
+    const el = document.getElementById('serversNote');
+    if (!el) return;
+    const next = (el.textContent || '')
+      .replace(/\b\d+\s+of\s+\d+\s+backend servers alive\b\s*[·|•]?\s*/gi, '')
+      .trim();
+    if (el.textContent !== next) el.textContent = next;
+  }
+  function start() {
+    const el = document.getElementById('serversNote');
+    if (!el) return;
+    clean();
+    new MutationObserver(clean).observe(el, {
+      childList: true, subtree: true, characterData: true
+    });
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
 })();
 </script>
 

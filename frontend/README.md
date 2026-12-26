@@ -1,11 +1,11 @@
 # Frontend (plain HTML/CSS/JS, no build step)
 
-Pages: `welcome.html` (3D website), `index.html` (the app, six roles), `privacy.html`, `terms.html`, `contact.html`, `licenses.html`, `404.html`, `design-system.html`. Details: ../FRONTEND.md, ../DESIGN_NOTES.md, ../LAUNCH_CHECKLIST.md.
+Pages: `welcome.html` (3D website), `index.html` (the app, six roles), `privacy.html`, `terms.html`, `contact.html`, `licenses.html`, `404.html`, `design-system.html`. Details: ../docs/FRONTEND.md, ../DESIGN_NOTES.md, ../LAUNCH_CHECKLIST.md.
 
-Also in the app: appointment booking (patient, doctor) and charts (`js/charts.js`: bar, donut/pie, line, histogram, plain SVG). See ../CHARTS_AND_APPOINTMENTS.md. A demo banner shows on every page. To launch: ../LAUNCH_GUIDE.md.
+Also in the app: appointment booking (patient, doctor) and charts (`js/charts.js`: bar, donut/pie, line, histogram, plain SVG). See ../docs/CHARTS_AND_APPOINTMENTS.md. A demo banner shows on every page. To launch: ../LAUNCH_GUIDE.md.
 
 ## Option A: with the backend (simplest)
-Start the backend (see ../FRONTEND.md) and open http://localhost:8001/app/welcome.html (website) or /app/ (app).
+Start the backend (see ../docs/FRONTEND.md) and open http://localhost:8001/app/welcome.html (website) or /app/ (app).
 
 ## Option B: separate frontend server (tested)
 1. Backend: `export CORS_ORIGINS="http://localhost:3000"` then `python -m uvicorn main:app --port 8001`

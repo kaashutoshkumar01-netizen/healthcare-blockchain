@@ -3,6 +3,9 @@ Healthcare blockchain with optional SQLite persistence.
 
 Default mode remains in-memory for compatibility with existing tests
 and research demos. Persistent mode stores blocks in SQLite.
+
+Several server processes can share one persistent chain: before every read and every append the process loads blocks that
+another process added, and the UNIQUE block_index makes "who gets block N" atomic (the loser re-mines on top of the winner).
 """
 
 import hashlib
@@ -56,12 +59,38 @@ class HealthcareBlockchain:
     def __init__(self, difficulty=2, db_path=None):
         self.difficulty = difficulty
         self.db_path = db_path
-        self.chain = []
+        self._chain = []
 
         if self.db_path is None:
             self.chain = [self._create_genesis_block()]
         else:
             self._load_or_initialize_chain()
+
+    @property
+    def chain(self):
+        if self.db_path is not None and self._chain:
+            self._sync()
+        return self._chain
+
+    @chain.setter
+    def chain(self, value):
+        self._chain = value
+
+    def _sync(self):
+        """Append blocks that another server process wrote to the shared file (checked link by link)."""
+        with self._connect() as conn:
+            top = conn.execute("SELECT MAX(block_index) FROM blockchain_blocks").fetchone()[0]
+            last = self._chain[-1]
+            if top is None or top <= last.index:
+                return
+            rows = conn.execute(
+                "SELECT block_index, timestamp, patient_record, previous_hash, nonce, block_hash FROM blockchain_blocks "
+                "WHERE block_index > ? ORDER BY block_index", (last.index,)).fetchall()
+        for row in rows:
+            block = Block(index=row[0], timestamp=row[1], patient_record=json.loads(row[2]), previous_hash=row[3], nonce=row[4], block_hash=row[5])
+            if block.index != self._chain[-1].index + 1 or block.previous_hash != self._chain[-1].hash or block.hash != block.calculate_hash():
+                raise ValueError(f"Stored blockchain failed integrity verification at block {block.index}.")
+            self._chain.append(block)
 
     def _create_genesis_block(self):
         genesis = Block(
@@ -74,7 +103,9 @@ class HealthcareBlockchain:
         return genesis
 
     def _connect(self):
-        return sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, timeout=15)
+        conn.execute("PRAGMA journal_mode=WAL")
+        return conn
 
     def _save_block(self, block):
         with self._connect() as conn:
@@ -161,20 +192,25 @@ class HealthcareBlockchain:
         return self.chain[-1]
 
     def add_patient_record(self, patient_record):
-        new_block = Block(
-            index=len(self.chain),
-            timestamp=time.time(),
-            patient_record=patient_record,
-            previous_hash=self.get_latest_block().hash,
-        )
-
-        new_block.mine(self.difficulty)
-
-        if self.db_path is not None:
-            self._save_block(new_block)
-
-        self.chain.append(new_block)
-        return new_block
+        for _ in range(50):
+            latest = self.get_latest_block()          # (syncs first when the chain is shared)
+            new_block = Block(
+                index=latest.index + 1,
+                timestamp=time.time(),
+                patient_record=patient_record,
+                previous_hash=latest.hash,
+            )
+            new_block.mine(self.difficulty)
+            if self.db_path is None:
+                self._chain.append(new_block)
+                return new_block
+            try:
+                self._save_block(new_block)
+            except sqlite3.IntegrityError:            # another server took this block number first: sync and mine on top of it
+                continue
+            self._chain.append(new_block)
+            return new_block
+        raise RuntimeError("Could not append the block: the shared ledger is too busy, retry")
 
     def is_chain_valid(self):
         if not self.chain:

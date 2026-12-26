@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merkle proof checker | HealthChain</title>
+<meta name="description" content="Pick a ledger block and watch your browser prove it is inside the ledger's Merkle root, then ask the blockchain to check the same proof.">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/css/tokens.css">
+<link rel="stylesheet" href="/app/css/merkle.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/app/"><span class="logo" aria-hidden="true">H</span>HealthChain</a>
+  <nav aria-label="Pages"><a href="/app/welcome.html">Website</a><a href="/app/">App</a><a href="/fabric-dashboard">Fabric dashboard</a><a href="/app/merkle.html" aria-current="page">Verify proof</a></nav>
+</div></header>
+
+<main class="in">
+  <h1>Is this block really in the ledger?</h1>
+  <p class="lead">A Merkle proof lets anyone check one block against a single root hash, without seeing the other blocks. Your browser recomputes every step below; nothing here is taken on trust.</p>
+
+  <section class="card controls" aria-label="Choose a block">
+    <label for="blk">Block</label>
+    <select id="blk"></select>
+    <button id="latest" class="ghost" type="button">Latest</button>
+    <button id="tamper" class="ghost" type="button" aria-pressed="false">Change one character</button>
+    <span id="live" class="live" role="status"></span>
+  </section>
+
+  <section class="card" aria-label="Proof steps">
+    <h2>Step by step</h2>
+    <ol id="steps" class="steps"></ol>
+    <div id="verdict" class="verdict" role="status"></div>
+  </section>
+
+  <section class="card" aria-label="On-chain check">
+    <h2>Ask the blockchain</h2>
+    <p class="mute">The ledger root can be anchored in a transaction on a public test network. The smart contract then runs the same proof itself.</p>
+    <div id="anchors" class="anchors"></div>
+    <button id="ask" class="primary" type="button">Verify this block on-chain</button>
+    <div id="onchain" class="onchain" role="status"></div>
+  </section>
+</main>
+<footer class="in">Only hashes are shown. No patient data is stored on the ledger or the chain.</footer>
+<script src="/app/js/merkle.js"></script>
+</body>
+</html>

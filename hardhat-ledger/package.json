@@ -14,7 +14,7 @@
     "merkle": "hardhat run scripts/merkle_proof_demo.js --network localhost",
     "tamper": "hardhat run scripts/tamper_demo.js --network localhost",
     "export": "hardhat run scripts/export_ledger.js --network localhost",
-    "cluster": "node multinode/cluster.js start 3",
+    "cluster": "node multinode/cluster.js start 5",
     "cluster:stop": "node multinode/cluster.js stop",
     "gateway": "node multinode/gateway.js",
     "nodes": "node multinode/cli.js status",

@@ -457,3 +457,22 @@ class PatientIntegrityOutbox(Base):
     last_error = Column(String(500), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     anchored_at = Column(DateTime, nullable=True)
+
+
+class HospitalTransfer(Base):
+    """A patient document sent from one hospital to another inside the app. Only ids, hospital names and the SHA-256 are kept here."""
+    __tablename__ = "hospital_transfers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patient_id = Column(Integer, ForeignKey("patients.patient_id"), index=True, nullable=False)
+    document_id = Column(Integer, ForeignKey("patient_documents.id"), nullable=False)
+    sender_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    from_hospital = Column(String(80), nullable=False)
+    to_hospital = Column(String(80), index=True, nullable=False)
+    status = Column(String(12), nullable=False)          # DELIVERED or DENIED
+    reason = Column(String(160), nullable=True)
+    sha256 = Column(String(64), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    received_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    received_at = Column(DateTime, nullable=True)
+    received_verified = Column(Integer, nullable=True)   # 1 = SHA-256 matched on receipt

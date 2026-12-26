@@ -1,16 +1,80 @@
+# Multi-server + multi-node HealthChain.
 # Run:  export HEALTHCARE_SECRET_KEY=$(python -c 'import secrets;print(secrets.token_hex(32))')
-#       docker compose up --build
+#       export MINIO_ROOT_PASSWORD=$(python -c 'import secrets;print(secrets.token_hex(16))')
+#       export HH_GATEWAY_KEY=$(python -c 'import secrets;print(secrets.token_hex(16))')
+#       export POSTGRES_PASSWORD=$(python -c 'import secrets;print(secrets.token_hex(16))')
+#       docker compose up --build --scale backend=3      # 3 backend servers (any number you like)
 #       docker compose exec backend python create_admin.py boss
-# Open http://localhost:8001/app/
-# (The old file had a Postgres service with admin/admin that the app never used; it was removed.)
+# Open http://localhost:8001/app/   (nginx load-balances over every backend server)
+# Services: lb (nginx), backend x N (app servers, shared Postgres), postgres, minio, hardhat (N replicated EVM nodes).
+# Fabric (5 hospitals / 3 orderers) is NOT in compose: run hyperledger-fabric/native-network-multiorg/ on the host and
+# set FABRIC_NORGS / FABRIC_NORDERERS / FABRIC_WORK (see docs/DECENTRALIZATION.md).
+# Written to run from the docs; this compose file itself was NOT started in the authors' sandbox (no Docker there). Pieces tested alone:
+#   3 backend servers on PostgreSQL: backend/test_multiserver.py (MULTISERVER_DB=postgresql://...);
+#   5 and 7 Hardhat nodes: node hardhat-ledger/multinode/test_multinode.js; Fabric 5 hospitals: native-network-multiorg/04_test.sh.
+# Limit: ledger.db / ratelimit.db / outbox are SQLite files on the shared /data volume, so all backend containers must be on ONE Docker host.
 services:
+  lb:
+    image: nginx:1.27-alpine
+    ports:
+      - "8001:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
   backend:
     build: .
-    ports:
-      - "8001:8001"
+    expose:
+      - "8001"
     environment:
       HEALTHCARE_SECRET_KEY: ${HEALTHCARE_SECRET_KEY:?set HEALTHCARE_SECRET_KEY first}
+      DATABASE_URL: postgresql://healthchain:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD first}@postgres:5432/healthchain
+      SHARED_RATE_LIMIT: "1"
+      SERVER_HEARTBEAT_SECONDS: "5"
+      STORAGE_BACKEND: minio
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-healthchain}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD first}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-groq}
+      HARDHAT_MIRROR: "1"
+      HARDHAT_GATEWAY: http://hardhat:8600
+      HARDHAT_GATEWAY_KEY: ${HH_GATEWAY_KEY:?set HH_GATEWAY_KEY first}
     volumes:
       - hb_data:/data
+    depends_on:
+      - postgres
+      - minio
+      - hardhat
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: healthchain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD first}
+      POSTGRES_DB: healthchain
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-healthchain}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD first}
+    volumes:
+      - minio_data:/data
+  hardhat:
+    image: node:22-slim
+    working_dir: /hh
+    volumes:
+      - ./hardhat-ledger:/hh
+    environment:
+      HH_GATEWAY_HOST: 0.0.0.0
+      HH_GATEWAY_KEY: ${HH_GATEWAY_KEY:?set HH_GATEWAY_KEY first}
+      HH_NODE_COUNT: ${HH_NODE_COUNT:-5}
+      HH_STAKES: ${HH_STAKES:-}
+    command: sh -c "npm ci && npx hardhat compile && node multinode/cluster.js start $${HH_NODE_COUNT} && node multinode/gateway.js"
 volumes:
   hb_data:
+  pg_data:
+  minio_data:

@@ -25,7 +25,7 @@ Browser (plain HTML/CSS/JS) -> FastAPI (security middleware, rate limits) -> rou
 ## Non-functional requirements
 | Area | Target |
 |---|---|
-| Security | the 19-point checklist (`SECURITY_REVIEW.md`) |
+| Security | the 19-point checklist (`docs/SECURITY_REVIEW.md`) |
 | Accessibility | WCAG 2.1 AA (axe), AA contrast in 4 palettes x light/dark |
 | Responsive | 320 px to desktop, 44 px touch targets |
 | Privacy | consent, download, deletion, ids-only ledger |

@@ -28,3 +28,4 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:600}
 .tabs{display:flex;gap:6px;margin:4px 0 10px}.tabs button{background:transparent;color:var(--accent)}.tabs button.on{background:var(--accent);color:#fff}
 @media (max-width:640px){main{padding:10px}.blk{min-width:180px;max-width:180px}}
 .w6{width:6em}
+@media (max-width:640px){#srv{width:100%;max-width:100%;box-sizing:border-box}.row label{flex:1 1 100%}}

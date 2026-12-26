@@ -37,11 +37,27 @@ function parseJwt(t) {
   try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; }
 }
 
+function uid() { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/-/g, ""); }
+
 async function api(path, opts = {}, retried = false) {
   const headers = Object.assign({}, opts.headers || {});
   if (token) headers.Authorization = "Bearer " + token;
   if (opts.json) { headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.json); }
-  const res = await fetch(API + path, Object.assign({}, opts, { headers }));
+  const method = (opts.method || "GET").toUpperCase();
+  if (method !== "GET" && !path.startsWith("/auth/")) {
+    // Safe retries and replay protection (see backend/guards.py): one key per user action, a fresh nonce per attempt.
+    opts._idem = opts._idem || uid();
+    headers["Idempotency-Key"] = opts._idem;
+    headers["X-Request-Nonce"] = uid();
+    headers["X-Timestamp"] = String(Math.floor(Date.now() / 1000));
+  }
+  let res;
+  try { res = await fetch(API + path, Object.assign({}, opts, { headers })); }
+  catch (netErr) {
+    if (method !== "GET" && !retried) return api(path, opts, true);     // network drop: one automatic retry, same Idempotency-Key
+    const e = new Error("Network problem. Check your connection and try again."); e.status = 0; throw e;
+  }
+  if (res.status === 429) toast("Too many requests. Please wait a moment.", false);
   if (res.status === 401 && token && refreshTok && !retried && !path.startsWith("/auth/")) {
     try { await doRefresh(); return api(path, opts, true); } catch (e) { /* fall through to logout */ }
   }
@@ -118,7 +134,7 @@ async function enter() {
   if (!me || !ROLES.includes(me.role)) { clearSession(); return show("auth"); }
   show(me.role);
   if (me.role === "patient") await loadPatient();
-  if (me.role === "doctor") { loadClinic(); loadResearch(); loadDoctorAppts(); loadResearchCharts(); }
+  if (me.role === "doctor") { loadTransfers(); loadClinic(); loadResearch(); loadDoctorAppts(); loadResearchCharts(); }
   if (me.role === "admin") loadAdmin();
   loadLedger();
   api("/auth/email").then((r) => { $("#em-input").value = r.email || ""; }).catch(() => {});
@@ -564,6 +580,7 @@ async function loadAdmin() {
       <td><button class="ghost" data-reset="${esc(u.id)}">Reset password</button></td><td>${u.role === "doctor" ? `<button class="${u.emergency_enabled ? "danger" : "ghost"}" data-emerg="${esc(u.id)}" data-val="${!u.emergency_enabled}">${u.emergency_enabled ? "On · turn off" : "Off · turn on"}</button>` : ""}</td></tr>`, 6);
     loadPeers();
     loadFabricNetwork();
+    loadOnchain();
     $("#a-emerg tbody").innerHTML = rows(em, (r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.patient_id)}</td><td>${esc(r.doctor_id)}</td><td>${esc(r.reason)}</td><td>${esc(r.status)}</td><td>${day(r.at)}</td></tr>`, 6, "No emergency requests.");
   } catch (err) { toast(err.message); }
 }
@@ -593,12 +610,18 @@ async function loadFabricNetwork() {
 
     const approvals = Object.entries(organisations).map(([name, org]) => `
       <p><strong>${esc(name)}:</strong>
-      HospitalAMSP ${esc(org.approvals?.HospitalAMSP ?? "unknown")} ·
-      HospitalBMSP ${esc(org.approvals?.HospitalBMSP ?? "unknown")}</p>`
+      ${Object.entries(org.approvals || {}).map(([msp, v]) => esc(msp) + " " + esc(v ?? "unknown")).join(" · ") || "unknown"}</p>`
     ).join("");
+    const nodes = data.orderer?.nodes || [];
+    const ordererLine = nodes.length > 1
+      ? `${status(data.orderer?.reachable)} Raft nodes: ${nodes.map((n) => esc(n.name) + " " + (n.reachable ? "up" : "DOWN")).join(", ")} (a majority, ${esc(data.orderer.quorum_needed)} of ${nodes.length}, must be up)`
+      : status(data.orderer?.reachable);
+    const e = data.endorsement || {};
+    const policyLine = e.needed_per_write ? `<p><strong>Write policy:</strong> ${esc(e.needed_per_write)} of ${esc(e.hospitals_total)} hospitals must sign each write (${esc(e.hospitals_up)} up) · writes possible: ${e.writes_possible ? badge("YES", "good") : badge("NO", "bad")}</p>` : "";
 
     box.innerHTML = `
-      <p><strong>Orderer:</strong> ${status(data.orderer?.reachable)}</p>
+      <p><strong>Orderer:</strong> ${ordererLine}</p>
+      ${policyLine}
       <p><strong>Channel:</strong> ${esc(data.channel)}</p>
       <p><strong>Chaincode:</strong> ${esc(data.chaincode)}</p>
       <p><strong>Ledger comparison:</strong>
@@ -750,3 +773,81 @@ $("#anchor-file").addEventListener("change", async (e) => {
 
 /* ---------- start ---------- */
 if (token) enter(); else show("auth");
+
+// ---- Public chain anchor panel (same data as merkle.html; works with Sepolia, Foundry/anvil or Hardhat) ----
+async function loadOnchain() {
+  const box = $("#onchain-status");
+  if (!box) return;
+  box.textContent = "Loading anchors...";
+  try {
+    const list = await api("/ledger/onchain/anchors");
+    if (!list.length) { box.textContent = "No anchor yet. Run foundry-ledger/scripts/anchor.sh (or hardhat-ledger/scripts/anchor_ledger.js) with BACKEND_TOKEN set."; return; }
+    const rows = list.slice(0, 5).map((a) => {
+      const link = a.explorer_url && /^https:\/\/[a-z.]*etherscan\.io\//.test(a.explorer_url)
+        ? `<a href="${esc(a.explorer_url)}" target="_blank" rel="noopener noreferrer">view on Etherscan</a>` : "local chain";
+      return `<tr><td>${esc(a.network)} (${esc(a.chain_id)})</td><td>${esc(a.blocks)}</td><td><code>${esc(String(a.root).slice(0, 12))}…</code></td>
+        <td><code>${esc(String(a.tx_hash).slice(0, 12))}…</code></td><td>${esc(a.block_number)}</td><td>${link}</td></tr>`;
+    }).join("");
+    box.innerHTML = `<table><thead><tr><th>Chain</th><th>Ledger blocks</th><th>Root</th><th>Tx</th><th>Chain block</th><th>Proof</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="hint">Contract: <code>${esc(list[0].contract)}</code></p>`;
+  } catch (e) { box.textContent = "Could not load anchors: " + e.message; }
+}
+async function verifyLatestOnchain() {
+  const box = $("#onchain-status");
+  try {
+    const m = await api("/ledger/merkle");
+    const v = await api("/ledger/onchain/verify/" + Math.max(0, m.blocks - 1));
+    const msg = v.anchored ? (v.verified_on_chain ? "VERIFIED by the smart contract: the latest block is inside an anchored root." : "Anchored root found, but the proof did not verify.")
+                           : "Latest ledger state is NOT anchored yet (the ledger grew after the last anchor). Anchor again.";
+    box.insertAdjacentHTML("beforeend", `<p><strong>${esc(msg)}</strong></p>`);
+  } catch (e) { box.insertAdjacentHTML("beforeend", `<p>${esc("On-chain check unavailable: " + e.message)}</p>`); }
+}
+$("#onchain-refresh")?.addEventListener("click", loadOnchain);
+$("#onchain-verify")?.addEventListener("click", verifyLatestOnchain);
+
+
+/* Hospital-to-hospital transfer (doctor view) */
+async function loadTransfers() {
+  try {
+    const [h, out, inn] = await Promise.all([api("/transfers/hospitals"), api("/transfers/outbox"), api("/transfers/inbox")]);
+    $("#xfer-mine").textContent = h.mine ? "Your hospital: " + h.mine : "Your account has no hospital yet. An administrator can assign one (Admin > Hospital network > Set hospital).";
+    const sel = $("#xfer-to"); sel.replaceChildren();
+    h.hospitals.filter((x) => x !== h.mine).forEach((x) => { const o = document.createElement("option"); o.value = x; o.textContent = x; sel.appendChild(o); });
+    $("#xfer-out tbody").innerHTML = rows(out, (t) => `<tr><td>${esc(t.id)}</td><td>${day(t.created_at)}</td><td>${esc(t.patient_id)}</td><td>${esc(t.to_hospital)}</td><td>${badge(t.status, t.status === "DELIVERED" ? "good" : "bad")}${t.reason ? ` <span class="hint">${esc(t.reason)}</span>` : ""}</td><td>${t.status !== "DELIVERED" ? "" : t.received ? (t.received_verified ? badge("SHA-256 VERIFIED", "good") : badge("HASH MISMATCH", "bad")) + " " + day(t.received_at) : "not yet"}</td></tr>`, 5, "Nothing sent yet.");
+    $("#xfer-in tbody").innerHTML = rows(inn, (t) => `<tr><td>${esc(t.id)}</td><td>${day(t.created_at)}</td><td>${esc(t.patient_id)}</td><td>${esc(t.from_hospital)}</td><td><code>${esc(t.sha256.slice(0, 12))}</code></td><td><button class="ghost" data-recv="${esc(t.id)}">Receive and verify</button></td></tr>`, 6, "Nothing received yet (you also need the patient's consent to see a transfer here).");
+  } catch (e) { $("#xfer-mine").textContent = e.message; }
+}
+let xferTimer = null;
+$("#xfer-pid")?.addEventListener("input", () => { clearTimeout(xferTimer); xferTimer = setTimeout(() => $("#xfer-pid").dispatchEvent(new Event("change")), 400); });
+let xferLoaded = "";
+$("#xfer-pid")?.addEventListener("change", async () => {
+  const pid = $("#xfer-pid").value, sel = $("#xfer-doc");
+  if (!pid || pid === xferLoaded) return;          // blur after typing must not empty the list while Send is being clicked
+  xferLoaded = pid;
+  try {
+    const docs = await api("/documents/patient/" + encodeURIComponent(pid));
+    sel.replaceChildren();
+    if (!docs.length) { sel.innerHTML = '<option value="">No documents for this patient</option>'; return; }
+    docs.forEach((d) => { const o = document.createElement("option"); o.value = d.id; o.textContent = d.filename + " (" + bytes(d.size) + ")"; sel.appendChild(o); });
+  } catch (e) { sel.replaceChildren(); const o = document.createElement("option"); o.value = ""; o.textContent = e.message; sel.appendChild(o); xferLoaded = ""; }
+});
+$("#xfer-form")?.addEventListener("submit", (e) => busy(e.target.querySelector("button"), async () => {
+  const r = await api("/transfers", { method: "POST", json: { patient_id: +$("#xfer-pid").value, document_id: +$("#xfer-doc").value, to_hospital: $("#xfer-to").value } });
+  $("#xfer-result").innerHTML = `<p><strong>${esc(r.status)}</strong>: ${esc(r.from_hospital)} to ${esc(r.to_hospital)}${r.reason ? " - " + esc(r.reason) : ""}</p>`;
+  toast(r.status === "DELIVERED" ? "Delivered" : "Refused: no consent at the receiving hospital", r.status === "DELIVERED");
+  await loadTransfers(); loadLedger();
+})(e));
+$("#xfer-in")?.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-recv]"); if (!b) return;
+  busy(b, async () => {
+    let res = await fetch(API + "/transfers/" + b.dataset.recv + "/receive", { headers: { Authorization: "Bearer " + token } });
+    if (res.status === 401 && refreshTok) { await doRefresh(); res = await fetch(API + "/transfers/" + b.dataset.recv + "/receive", { headers: { Authorization: "Bearer " + token } }); }
+    if (!res.ok) { let d = null; try { d = (await res.json()).detail; } catch (x) {} throw new Error(d || "Receive failed (" + res.status + ")"); }
+    const verified = res.headers.get("X-SHA256-Verified") === "true";
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "transfer-" + b.dataset.recv; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("#xfer-result").innerHTML = `<p><strong>${verified ? "SHA-256 VERIFIED" : "NOT VERIFIED"}</strong>: file from ${esc(res.headers.get("X-Transfer-From"))}, ${bytes(blob.size)}</p>`;
+    toast(verified ? "Received and verified" : "Hash mismatch", verified);
+    await loadTransfers(); loadLedger();
+  })(e);
+});

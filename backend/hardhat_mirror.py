@@ -1,6 +1,7 @@
 """Optional: copy every ledger event onto the replicated Hardhat nodes (several nodes + sequencer gateway).
 
-Off by default. Turn on with  HARDHAT_MIRROR=1  and start hardhat-ledger/multinode (cluster.js + gateway.js).
+ON by default (turn off with HARDHAT_MIRROR=0). Start hardhat-ledger/multinode (cluster.js + gateway.js), or use docker compose.
+If the gateway is not running the events are counted as failed in the dashboard and the app carries on.
 Settings: HARDHAT_GATEWAY (default http://127.0.0.1:8600), HARDHAT_GATEWAY_KEY (optional shared secret).
 Only the event type, the patient id (hashed by the gateway) and a hash of the non-identifying fields are sent.
 Events are sent by a background thread, so a stopped gateway never slows or breaks an API call.
@@ -22,7 +23,7 @@ _lock = threading.Lock()
 
 
 def enabled() -> bool:
-    return os.environ.get("HARDHAT_MIRROR") == "1"
+    return os.environ.get("HARDHAT_MIRROR", "1") != "0"
 
 
 def gateway() -> str:

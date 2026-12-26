@@ -1,0 +1,46 @@
+PASS  Hospital A -> Hospital B
+PASS  Hospital A -> Hospital C
+PASS  Hospital A -> Hospital D
+PASS  Hospital A -> Hospital E
+PASS  Hospital A -> Hospital F
+PASS  Hospital A -> Hospital G
+PASS  Hospital B -> Hospital A
+PASS  Hospital B -> Hospital C
+PASS  Hospital B -> Hospital D
+PASS  Hospital B -> Hospital E
+PASS  Hospital B -> Hospital F
+PASS  Hospital B -> Hospital G
+PASS  Hospital C -> Hospital A
+PASS  Hospital C -> Hospital B
+PASS  Hospital C -> Hospital D
+PASS  Hospital C -> Hospital E
+PASS  Hospital C -> Hospital F
+PASS  Hospital C -> Hospital G
+PASS  Hospital D -> Hospital A
+PASS  Hospital D -> Hospital B
+PASS  Hospital D -> Hospital C
+PASS  Hospital D -> Hospital E
+PASS  Hospital D -> Hospital F
+PASS  Hospital D -> Hospital G
+PASS  Hospital E -> Hospital A
+PASS  Hospital E -> Hospital B
+PASS  Hospital E -> Hospital C
+PASS  Hospital E -> Hospital D
+PASS  Hospital E -> Hospital F
+PASS  Hospital E -> Hospital G
+PASS  Hospital F -> Hospital A
+PASS  Hospital F -> Hospital B
+PASS  Hospital F -> Hospital C
+PASS  Hospital F -> Hospital D
+PASS  Hospital F -> Hospital E
+PASS  Hospital F -> Hospital G
+PASS  Hospital G -> Hospital A
+PASS  Hospital G -> Hospital B
+PASS  Hospital G -> Hospital C
+PASS  Hospital G -> Hospital D
+PASS  Hospital G -> Hospital E
+PASS  Hospital G -> Hospital F
+pairs shared and verified: 42 of 42
+.denied without consent: every hospital pair checked
+.
+2 passed in 114.14s (0:01:54)

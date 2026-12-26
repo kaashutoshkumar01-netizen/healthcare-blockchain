@@ -1,0 +1,24 @@
+PASS  Hospital A -> Hospital B
+PASS  Hospital A -> Hospital C
+PASS  Hospital A -> Hospital D
+PASS  Hospital A -> Hospital E
+PASS  Hospital B -> Hospital A
+PASS  Hospital B -> Hospital C
+PASS  Hospital B -> Hospital D
+PASS  Hospital B -> Hospital E
+PASS  Hospital C -> Hospital A
+PASS  Hospital C -> Hospital B
+PASS  Hospital C -> Hospital D
+PASS  Hospital C -> Hospital E
+PASS  Hospital D -> Hospital A
+PASS  Hospital D -> Hospital B
+PASS  Hospital D -> Hospital C
+PASS  Hospital D -> Hospital E
+PASS  Hospital E -> Hospital A
+PASS  Hospital E -> Hospital B
+PASS  Hospital E -> Hospital C
+PASS  Hospital E -> Hospital D
+pairs shared and verified: 20 of 20
+.denied without consent: every hospital pair checked
+.
+2 passed in 55.04s

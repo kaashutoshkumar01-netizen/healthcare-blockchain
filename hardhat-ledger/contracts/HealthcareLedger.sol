@@ -117,4 +117,27 @@ contract HealthcareLedger {
         }
         return h == root;
     }
+
+    /// Verify one ledger block against an anchored root using the SAME hashing as the backend (sha256, 0x00 leaf / 0x01 node prefix).
+    /// siblings[i] is the hash next to our running hash at level i; siblingIsLeft[i] says it sits on the left.
+    function verifyLedgerProof(bytes32 blockHash, bytes32[] calldata siblings, bool[] calldata siblingIsLeft, bytes32 root)
+        public pure returns (bool)
+    {
+        require(siblings.length == siblingIsLeft.length, "length mismatch");
+        bytes32 h = sha256(abi.encodePacked(bytes1(0x00), blockHash));
+        for (uint256 i = 0; i < siblings.length; i++) {
+            h = siblingIsLeft[i]
+                ? sha256(abi.encodePacked(bytes1(0x01), siblings[i], h))
+                : sha256(abi.encodePacked(bytes1(0x01), h, siblings[i]));
+        }
+        return h == root;
+    }
+
+    /// Is this root one of the anchored batches? Returns (found, batchIndex).
+    function findBatch(bytes32 root) external view returns (bool, uint256) {
+        for (uint256 i = batches.length; i > 0; i--) {
+            if (batches[i - 1].root == root) return (true, i - 1);
+        }
+        return (false, 0);
+    }
 }

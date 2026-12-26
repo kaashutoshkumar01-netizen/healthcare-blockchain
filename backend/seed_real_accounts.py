@@ -1,4 +1,4 @@
-"""Create login accounts for patients, doctors, insurers, a lab, a pharmacy and an admin FROM THE REAL DATASETS in datasets/real_data/.
+"""Create login accounts for patients, doctors, insurers, a lab, a pharmacy and an admin FROM THE PUBLIC DATASETS in datasets/real_data/ (admissions and claims data are synthetic).
 
   python seed_real_accounts.py --patients 40                       # random password per account, written to a private file
   python seed_real_accounts.py --patients 40 --shared-password 'Demo-pass-12345' --demo-list   # one password, shown on a DEMO login page

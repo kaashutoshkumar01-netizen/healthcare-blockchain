@@ -1,4 +1,5 @@
-"""Authenticated operations against the existing two-organisation Fabric network."""
+import os
+"""Authenticated operations against the Fabric network (two hospitals by default, N hospitals when configured)."""
 import json
 import re
 import subprocess
@@ -10,6 +11,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form, Response
 from pydantic import BaseModel, Field
 
+import fabric_topology
 from models import User
 from routers.authentication import get_current_user
 from routers.fabric_status import (
@@ -19,7 +21,7 @@ from routers.fabric_status import (
 
 router = APIRouter(prefix="/admin/fabric", tags=["Fabric Operations"])
 
-ORDERER = "127.0.0.1:7050"
+ORDERER = os.environ.get("FABRIC_ORDERER_ADDR", "127.0.0.1:7050")
 ORDERER_CA = (
     CRYPTO /
     "ordererOrganizations/example.com/orderers/"
@@ -71,6 +73,19 @@ def _extract_chaincode_payload(output):
 
 
 def _query(org_name, function, args):
+    """Read from org_name's own peer; if that hospital's peer is down, any other hospital's peer returns the same ledger state."""
+    last = None
+    for name in [org_name] + [n for n in ORGS if n != org_name]:
+        try:
+            return _query_one(name, function, args)
+        except HTTPException as exc:
+            if exc.status_code not in (502, 503, 504):
+                raise
+            last = exc
+    raise last
+
+
+def _query_one(org_name, function, args):
     org = ORGS[org_name]
     if not PEER_BIN.is_file():
         raise HTTPException(503, "Fabric peer CLI is unavailable")
@@ -105,36 +120,25 @@ def _query(org_name, function, args):
 
 
 def _invoke(org_name, function, args):
-    """Submit a real transaction with both peer endorsements and event wait."""
+    """Submit a real transaction with the required peer endorsements and event wait."""
     org = ORGS[org_name]
-    a = ORGS["Hospital A"]
-    b = ORGS["Hospital B"]
+    signers = [ORGS[n] for n in fabric_topology.endorsers(ORGS, prefer=org_name)]
+    orderer = fabric_topology.pick_orderer()
+    orderer_ca = orderer.get("ca") or ORDERER_CA
 
-    required = [
-        PEER_BIN,
-        ORDERER_CA,
-        a["tls_ca"],
-        b["tls_ca"],
-        a["admin_msp"] / "signcerts",
-        b["admin_msp"] / "signcerts",
-    ]
+    required = [PEER_BIN, orderer_ca]
+    for o in signers:
+        required += [o["tls_ca"], o["admin_msp"] / "signcerts"]
     if not all(Path(p).exists() for p in required):
         raise HTTPException(503, "Required Fabric CLI, TLS or identity files are missing")
 
-    command = [
-        str(PEER_BIN), "chaincode", "invoke",
-        "-o", ORDERER,
-        "--ordererTLSHostnameOverride", "orderer.example.com",
-        "--tls", "--cafile", str(ORDERER_CA),
-        "-C", CHANNEL, "-n", CHAINCODE,
-        "--peerAddresses", a["address"],
-        "--tlsRootCertFiles", str(a["tls_ca"]),
-        "--peerAddresses", b["address"],
-        "--tlsRootCertFiles", str(b["tls_ca"]),
-        "--waitForEvent",
-        "--waitForEventTimeout", "40s",
-        "-c", json.dumps({"function": function, "Args": args}),
-    ]
+    command = [str(PEER_BIN), "chaincode", "invoke", "-o", orderer["address"]]
+    if orderer.get("host_override"):
+        command += ["--ordererTLSHostnameOverride", orderer["host_override"]]
+    command += ["--tls", "--cafile", str(orderer_ca), "-C", CHANNEL, "-n", CHAINCODE]
+    for o in signers:
+        command += ["--peerAddresses", o["address"], "--tlsRootCertFiles", str(o["tls_ca"])]
+    command += ["--waitForEvent", "--waitForEventTimeout", "40s", "-c", json.dumps({"function": function, "Args": args})]
 
     try:
         result = subprocess.run(
@@ -185,7 +189,7 @@ def _invoke(org_name, function, args):
         "function": function,
         "channel": CHANNEL,
         "chaincode": CHAINCODE,
-        "endorsing_peers": [a["address"], b["address"]],
+        "endorsing_peers": [o["address"] for o in signers],
         "message": "Fabric accepted the invoke and the CLI completed its event wait.",
         "_chaincode_payload": _extract_chaincode_payload(output),
     }
@@ -194,6 +198,7 @@ def _invoke(org_name, function, args):
 class CrossAccessRequest(BaseModel):
     patient_id: str = Field(min_length=1, max_length=100)
     record_id: str = Field(min_length=1, max_length=150)
+    from_hospital: str = Field(default="Hospital B", pattern=r"^Hospital [A-H]$")   # which hospital asks (A-H; only those that exist are accepted)
 
 
 class DashboardAuditEvent(BaseModel):
@@ -240,12 +245,15 @@ def cross_hospital_access(
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,150}", request.record_id):
         raise HTTPException(400, "Invalid record identifier")
 
-    # Hospital B submits the request. The patient access decision is
+    # The chosen hospital (default Hospital B) submits the request. The patient access decision is
     # verified against the audit entry created by this exact transaction.
+    if request.from_hospital not in ORGS:
+        raise HTTPException(400, "Unknown hospital: " + request.from_hospital)
+    msp = ORGS[request.from_hospital]["msp"]
     result = _invoke(
-        "Hospital B",
+        request.from_hospital,
         "RequestCrossBorderAccess",
-        [request.patient_id, "HospitalBMSP", request.record_id],
+        [request.patient_id, msp, request.record_id],
     )
 
     tx_id = result.get("transaction_id")
@@ -275,8 +283,9 @@ def cross_hospital_access(
 
     result.pop("_chaincode_payload", None)
 
-    # Never expose the transaction ID in the dashboard response.
-    result.pop("transaction_id", None)
+    # The transaction ID is not secret (it is public on the channel) and is the handle for the block proof:
+    # GET /admin/fabric/tx/{transaction_id}. This endpoint is admin-only.
+    result["transaction_id"] = tx_id
 
     result.update({
         "transaction_committed": True,
@@ -289,7 +298,7 @@ def cross_hospital_access(
             decision_entry["action"]
             if decision_entry else "UNKNOWN"
         ),
-        "requesting_hospital": "HospitalBMSP",
+        "requesting_hospital": msp,
         "patient_id": request.patient_id,
         "record_id": request.record_id,
     })
@@ -348,12 +357,15 @@ async def upload_medical_record_to_ipfs(
     patient_id: str = Form(...),
     record_id: str = Form(...),
     file: UploadFile = File(...),
+    from_hospital: str = Form("Hospital A"),
     admin: User = Depends(_admin_only),
 ):
     """
-    Hospital A:
+    Any hospital (default Hospital A):
     Upload document to IPFS and store its CID and SHA-256 on Fabric.
     """
+    if not re.fullmatch(r"Hospital [A-H]", from_hospital) or from_hospital not in ORGS:
+        raise HTTPException(400, "Unknown hospital: " + from_hospital[:20])
 
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", patient_id):
         raise HTTPException(400, "Invalid patient identifier")
@@ -427,10 +439,10 @@ async def upload_medical_record_to_ipfs(
     if not cid or not re.fullmatch(r"[A-Za-z0-9]{20,100}", cid):
         raise HTTPException(502, "IPFS returned an invalid content identifier")
 
-    # Hospital A writes the metadata to the existing Fabric ledger.
+    # The uploading hospital writes the metadata to the existing Fabric ledger.
     try:
         fabric_result = _invoke(
-            "Hospital A",
+            from_hospital,
             "CreateMedicalRecord",
             [patient_id, record_id, cid, stored_hash],
         )
@@ -444,7 +456,7 @@ async def upload_medical_record_to_ipfs(
         "success": True,
         "message": "Document uploaded to IPFS and metadata submitted to Hyperledger Fabric.",
         "source": "IPFS + Hyperledger Fabric",
-        "hospital": "HospitalAMSP",
+        "hospital": ORGS[from_hospital]["msp"],
         "patient_id": patient_id,
         "record_id": record_id,
         "cid": cid,
@@ -463,7 +475,7 @@ def retrieve_medical_record_from_ipfs(
     admin: User = Depends(_admin_only),
 ):
     """
-    Hospital B:
+    Any requesting hospital (default Hospital B):
     Obtain Fabric authorization, verify the matching audit transaction,
     download the IPFS document and verify its SHA-256 before returning it.
     """
@@ -474,13 +486,15 @@ def retrieve_medical_record_from_ipfs(
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,150}", request.record_id):
         raise HTTPException(400, "Invalid record identifier")
 
-    # Step 1: Hospital B requests access using its Fabric identity.
+    # Step 1: the chosen hospital requests access using its own Fabric identity.
+    if request.from_hospital not in ORGS:
+        raise HTTPException(400, "Unknown hospital: " + request.from_hospital)
     fabric_result = _invoke(
-        "Hospital B",
+        request.from_hospital,
         "RequestCrossBorderAccess",
         [
             request.patient_id,
-            "HospitalBMSP",
+            ORGS[request.from_hospital]["msp"],
             request.record_id,
         ],
     )

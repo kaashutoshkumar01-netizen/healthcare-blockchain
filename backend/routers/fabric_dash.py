@@ -69,15 +69,19 @@ def consent(patient_id: str, admin: User = Depends(admin_only)):
 
 class PatientIn(BaseModel):
     patient_id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
-    approved_hospitals: list[str] = Field(default_factory=lambda: ["HospitalA"], max_length=4)
+    approved_hospitals: list[str] = Field(default_factory=lambda: ["HospitalA"], max_length=8)
+    home_hospital: str = Field(default="A", pattern=r"^[A-H]$")
 
 
 @router.post("/patient")
 def register_patient(body: PatientIn, admin: User = Depends(admin_only)):
     """Onboard a patient on the channel (home hospital A) with an initial approved list. Later grant/revoke needs the patient's own certificate."""
-    if any(h not in ("HospitalA", "HospitalB") for h in body.approved_hospitals):
-        raise HTTPException(400, "approved_hospitals may contain HospitalA and HospitalB only")
-    _guard(fc.register_patient, body.patient_id, json.dumps(body.approved_hospitals))
+    allowed = {"Hospital" + x for x in fc._orgs_all()}
+    if any(h not in allowed for h in body.approved_hospitals):
+        raise HTTPException(400, "approved_hospitals may contain " + ", ".join(sorted(allowed)) + " only")
+    if body.home_hospital not in fc._orgs_all():
+        raise HTTPException(400, "Unknown home hospital")
+    _guard(fc.register_patient, body.patient_id, json.dumps(body.approved_hospitals), body.home_hospital)
     return {"success": True, **_guard(fc.consent, body.patient_id)}
 
 
@@ -89,19 +93,20 @@ def audit(patient_id: str, admin: User = Depends(admin_only)):
 class AccessIn(BaseModel):
     patient_id: str = Field(min_length=1, max_length=40)
     record_id: str = Field(min_length=1, max_length=80)
+    from_hospital: str = Field(default="B", pattern=r"^[A-H]$")
 
 
 @router.post("/access-request")
 def access_request(body: AccessIn, admin: User = Depends(admin_only)):
-    r = _guard(fc.cross_hospital_request, body.patient_id, body.record_id, "B")
+    r = _guard(fc.cross_hospital_request, body.patient_id, body.record_id, body.from_hospital)
     return r
 
 
 @router.get("/storage/status")
 def storage_status(admin: User = Depends(admin_only)):
     st = sb.status()
-    st["key_exchange"] = {"scheme": "X25519 ECDH + HKDF-SHA256 + AES-256-GCM", "HospitalA_public": keywrap.public_key("HospitalA"),
-                          "HospitalB_public": keywrap.public_key("HospitalB")}
+    st["key_exchange"] = {"scheme": "X25519 ECDH + HKDF-SHA256 + AES-256-GCM",
+                          **{"Hospital%s_public" % x: keywrap.public_key("Hospital" + x) for x in fc._orgs_all()}}
     st["stored_records"] = len(flow.load())
     return st
 
@@ -113,6 +118,7 @@ class UploadIn(BaseModel):
     content_b64: str
     backend: str | None = Field(default=None, pattern="^(ipfs|minio)$")
     encrypt: bool = True
+    from_hospital: str = Field(default="A", pattern=r"^[A-H]$")
 
 
 ALLOWED_EXT = (".pdf", ".jpg", ".jpeg", ".png", ".webp", ".txt")
@@ -129,7 +135,7 @@ def storage_upload(body: UploadIn, admin: User = Depends(admin_only)):
     if not data or len(data) > sb.MAX_BYTES:
         raise HTTPException(400, "file must be 1 byte to 5 MB")
     try:
-        return _guard(flow.upload, body.patient_id, body.record_id, body.filename, data, body.backend, body.encrypt)
+        return _guard(flow.upload, body.patient_id, body.record_id, body.filename, data, body.backend, body.encrypt, body.from_hospital)
     except sb.StorageError as exc:
         raise HTTPException(502, str(exc))
 
@@ -138,7 +144,7 @@ def storage_upload(body: UploadIn, admin: User = Depends(admin_only)):
 def storage_retrieve(body: AccessIn, admin: User = Depends(admin_only)):
     """Hospital B: chaincode consent check + audit entry, then fetch the file, decrypt with B's wrapped key, compare the SHA-256."""
     try:
-        out = _guard(flow.retrieve, body.patient_id, body.record_id)
+        out = _guard(flow.retrieve, body.patient_id, body.record_id, body.from_hospital)
     except sb.StorageError as exc:
         raise HTTPException(502, str(exc))
     data = out.pop("data", None)

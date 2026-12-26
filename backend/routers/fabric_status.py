@@ -1,4 +1,4 @@
-"""Read-only status checks for the separate two-organisation Hyperledger Fabric network."""
+"""Read-only status checks for the Hyperledger Fabric network (two hospitals by default, or N hospitals + several orderer nodes, see fabric_topology.py)."""
 import json
 import os
 import re
@@ -10,6 +10,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 
+import fabric_topology
 from models import User
 from routers.authentication import get_current_user
 
@@ -23,6 +24,10 @@ WORK = NETWORK / "work"
 PEER_BIN = WORK / "fabric" / "bin" / "peer"
 RECOVERY = Path("/home/ashu/fabric-2org-recovery-test")
 CRYPTO = WORK / "crypto"
+if fabric_topology.multiorg_work() is not None:      # N-hospital network: its own work folder (peer binary, crypto, config)
+    WORK = fabric_topology.multiorg_work()
+    PEER_BIN = WORK / "fabric" / "bin" / "peer"
+    CRYPTO = WORK / "crypto"
 
 CHANNEL = "healthchannel"
 CHAINCODE = "healthcare"
@@ -46,6 +51,7 @@ ORGS = {
     },
 }
 
+ORGS = fabric_topology.build_orgs(ORGS)   # two hospitals unless the N-hospital network is configured
 ORDERER_HOST = "127.0.0.1"
 ORDERER_PORT = 7050
 
@@ -157,7 +163,7 @@ def _peer_status(org: dict) -> dict:
         version = re.search(r"Version:\s*([^,\s]+)", output)
         sequence = re.search(r"Sequence:\s*(\d+)", output)
         approvals = dict(re.findall(
-            r"(HospitalAMSP|HospitalBMSP):\s*(true|false)", output
+            r"(Hospital[A-H]MSP):\s*(true|false)", output
         ))
         result["chaincode_committed"] = bool(version and sequence)
         result["chaincode_version"] = version.group(1) if version else None
@@ -168,27 +174,32 @@ def _peer_status(org: dict) -> dict:
 
 
 def _collect_status() -> dict:
-    orderer_reachable = _tcp_check(ORDERER_HOST, ORDERER_PORT)
+    nodes = []
+    for n in fabric_topology.orderers():
+        host, port = n["address"].replace("localhost", "127.0.0.1").rsplit(":", 1)
+        nodes.append({"name": n["name"], "port": int(port), "reachable": _tcp_check(host, int(port))})
+    up = sum(1 for n in nodes if n["reachable"])
+    quorum = len(nodes) // 2 + 1          # Raft needs a majority of orderer nodes to elect a leader and order blocks
     org_results = {
         name: _peer_status(config)
         for name, config in ORGS.items()
     }
 
-    a = org_results["Hospital A"]
-    b = org_results["Hospital B"]
+    answering = [r for r in org_results.values() if r["channel_query_ok"]]
     same_ledger = (
-        a["channel_query_ok"]
-        and b["channel_query_ok"]
-        and a["height"] == b["height"]
-        and a["block_hash"] == b["block_hash"]
+        len(answering) == len(org_results)
+        and len({(r["height"], r["block_hash"]) for r in answering}) == 1
     )
+    _, _, k = fabric_topology.counts()
+    peers_up = sum(1 for r in org_results.values() if r["peer_reachable"])
 
     return {
-        "network": "Two-organisation Hyperledger Fabric",
+        "network": f"{len(org_results)}-organisation Hyperledger Fabric" if len(org_results) != 2 else "Two-organisation Hyperledger Fabric",
         "channel": CHANNEL,
         "chaincode": CHAINCODE,
-        "orderer": {"reachable": orderer_reachable},
+        "orderer": {"reachable": up > 0, "nodes": nodes, "nodes_up": up, "nodes_total": len(nodes), "quorum_needed": quorum, "quorum_ok": up >= quorum},
         "organisations": org_results,
+        "endorsement": {"hospitals_total": len(org_results), "hospitals_up": peers_up, "needed_per_write": k, "writes_possible": peers_up >= k and up >= quorum},
         "ledger_consistent": same_ledger,
         "read_only": True,
         "checked_at": int(time.time()),

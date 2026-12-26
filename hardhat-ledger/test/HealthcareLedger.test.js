@@ -51,4 +51,21 @@ describe("HealthcareLedger", () => {
     assert.equal(await L.verifyProof(proof, root, leaves[0]), true);
     assert.equal(await L.verifyProof(proof, root, keccak("edited")), false);
   });
+
+  it("a backend Merkle proof verifies on-chain (sha256, prefixed leaf/node) and a tampered one fails", async () => {
+    const crypto = require("crypto");
+    const sha = (b) => crypto.createHash("sha256").update(b).digest();
+    const blocks = ["aa".repeat(32), "bb".repeat(32), "cc".repeat(32)].map((h) => Buffer.from(h, "hex"));
+    const leaf = (b) => sha(Buffer.concat([Buffer.from([0]), b])), node = (l, r) => sha(Buffer.concat([Buffer.from([1]), l, r]));
+    const l = blocks.map(leaf), n01 = node(l[0], l[1]), n2 = node(l[2], l[2]);   // odd node is paired with itself
+    const root = node(n01, n2);
+    const hex = (b) => "0x" + b.toString("hex");
+    await L.connect(docA).anchorBatch(hex(root), 3);
+    assert.deepEqual((await L.findBatch(hex(root))).map(String), ["true", "0"]);
+    assert.deepEqual((await L.findBatch(hex(sha(Buffer.from("x"))))).map(String), ["false", "0"]);
+    // proof for block 1: sibling l[0] on the left, then n2 on the right
+    assert.equal(await L.verifyLedgerProof(hex(blocks[1]), [hex(l[0]), hex(n2)], [true, false], hex(root)), true);
+    assert.equal(await L.verifyLedgerProof(hex(blocks[0]), [hex(l[0]), hex(n2)], [true, false], hex(root)), false);
+    await assert.rejects(L.verifyLedgerProof(hex(blocks[1]), [hex(l[0])], [true, false], hex(root)), /length mismatch/);
+  });
 });

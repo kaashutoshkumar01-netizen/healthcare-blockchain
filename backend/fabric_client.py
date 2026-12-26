@@ -12,13 +12,18 @@ Configuration (environment). Easiest: point FABRIC_WORK at the folder used by hy
   FABRIC_A_ADDR / FABRIC_B_ADDR (peer addresses, default 127.0.0.1:7051 / 127.0.0.1:8051; use 17051/18051 for yours)
   FABRIC_A_TLS_CA / FABRIC_B_TLS_CA, FABRIC_A_MSP / FABRIC_B_MSP (admin MSP folders), FABRIC_A_MSPID / FABRIC_B_MSPID
   FABRIC_A_CC / FABRIC_B_CC (chaincode service addresses, only shown on the dashboard, default 127.0.0.1:9999 / :9998)
+More than two hospitals / several orderer nodes (hyperledger-fabric/native-network-multiorg): also set
+  FABRIC_NORGS (e.g. 5), FABRIC_NORDERERS (e.g. 3), FABRIC_POLICY_K (hospitals that must sign a write, default a majority). See fabric_topology.py.
 """
 import json
 import os
+import re
 import socket
 import subprocess
 import threading
 import time
+
+import fabric_topology
 
 TIMEOUT = 40
 _lock = threading.Lock()
@@ -37,12 +42,12 @@ def configured() -> bool:
 
 
 def _org(key):
-    """Settings of hospital 'A' or 'B'."""
+    """Settings of hospital 'A', 'B' ... (up to 'H')."""
     e, w = os.environ, _work()
     lower = "hospital" + key.lower()
     base = f"{w}/crypto/peerOrganizations/{lower}.example.com"
-    default_addr = {"A": "127.0.0.1:7051", "B": "127.0.0.1:8051"}[key]
-    default_cc = {"A": "127.0.0.1:9999", "B": "127.0.0.1:9998"}[key]
+    i = fabric_topology.LETTERS.index(key.upper())
+    default_addr, default_cc = f"127.0.0.1:{7051 + 1000 * i}", f"127.0.0.1:{9999 - i}"
     return {
         "name": "Hospital" + key,
         "msp_id": e.get(f"FABRIC_{key}_MSPID", f"Hospital{key}MSP"),
@@ -101,16 +106,38 @@ def query(key, function, *args):
         return text
 
 
+def _orgs_all():
+    n, _, _ = fabric_topology.counts()
+    return [fabric_topology.LETTERS[i] for i in range(n)]
+
+
+def _signers(prefer):
+    """Letters of the hospitals whose peers sign a write: both A and B by default, else K reachable ones out of N."""
+    keys = _orgs_all()
+    n, _, k = fabric_topology.counts()
+    if fabric_topology.multiorg_work() is None:
+        return keys[:2]
+    keys.sort(key=lambda x: (x != prefer.upper(),))
+    up = [x for x in keys if _tcp(_org(x)["addr"])]
+    chosen = up[:k]
+    return chosen if len(chosen) == k else (chosen + [x for x in keys if x not in chosen])[:k]
+
+
 def invoke(key, function, *args):
-    """Endorsed write: both hospitals' peers sign (the policy needs both), then the orderer commits it."""
+    """Endorsed write: the required number of hospitals' peers sign (both A and B by default), then an orderer commits it."""
     org, c = _org(key), _common()
-    a, b = _org("A"), _org("B")
-    cmd = ["chaincode", "invoke", "-o", c["orderer"], "--tls", "--cafile", c["orderer_ca"], "-C", c["channel"], "-n", c["cc"],
-           "--peerAddresses", a["addr"], "--tlsRootCertFiles", a["tls_ca"], "--peerAddresses", b["addr"], "--tlsRootCertFiles", b["tls_ca"],
-           "--waitForEvent", "--waitForEventTimeout", "30s", "-c", _fn(function, *args)]
+    signers = [_org(x) for x in _signers(key)]
+    orderer, ca = c["orderer"], c["orderer_ca"]
+    if fabric_topology.multiorg_work() is not None:
+        node = fabric_topology.pick_orderer()       # first orderer node that is up: one failed orderer does not stop writes
+        orderer, ca = node["address"], str(node["ca"])
+    cmd = ["chaincode", "invoke", "-o", orderer, "--tls", "--cafile", ca, "-C", c["channel"], "-n", c["cc"]]
+    for o in signers:
+        cmd += ["--peerAddresses", o["addr"], "--tlsRootCertFiles", o["tls_ca"]]
+    cmd += ["--waitForEvent", "--waitForEventTimeout", "30s", "-c", _fn(function, *args)]
     rc, out, err = _run(org, cmd, timeout=60)
     text = (out.decode("utf-8", "replace") + err)
-    if rc != 0 or "status:200" not in text:
+    if rc != 0 or "status:200" not in text:   # rc != 0 also covers an orderer or endorsement error that quotes a proposal response
         raise FabricError(_clean_err(err or text))
     payload = None
     if "payload:" in text:
@@ -121,7 +148,6 @@ def invoke(key, function, *args):
             payload = json.loads(raw.replace('\\"', '"'))
         except ValueError:
             payload = None
-    import re
     m = re.search(r"txid \[([0-9a-f]{64})\]", text)
     return {"payload": payload, "tx_id": m.group(1) if m else (payload or {}).get("txId"), "raw_status": "status:200"}
 
@@ -218,15 +244,26 @@ def org_status(key):
 
 def network_status():
     c = _common()
-    a, b = org_status("A"), org_status("B")
-    orderer_online = _tcp(c["orderer"])
-    matched = a["height"] is not None and a["height"] == b["height"] and a["block_hash"] == b["block_hash"]
+    keys = _orgs_all()
+    orgs = [org_status(x) for x in keys]
+    nodes = [{"name": n["name"], "addr": n["address"], "online": _tcp(n["address"].replace("localhost", "127.0.0.1"))} for n in fabric_topology.orderers()]
+    if len(nodes) == 1:
+        nodes[0]["addr"] = c["orderer"]; nodes[0]["online"] = _tcp(c["orderer"])
+    up = sum(1 for n in nodes if n["online"])
+    quorum = len(nodes) // 2 + 1
+    orderer_online = up >= quorum
+    heights = {(o["height"], o["block_hash"]) for o in orgs if o["height"] is not None}
+    known = sum(1 for o in orgs if o["height"] is not None)
+    matched = known == len(orgs) and len(heights) == 1
+    _, _, k = fabric_topology.counts()
+    peers_up = sum(1 for o in orgs if o["peer_online"])
     return {
         "source": "Hyperledger Fabric", "channel": c["channel"], "chaincode": c["cc"],
-        "orderer": {"addr": c["orderer"], "online": orderer_online},
-        "orgs": [a, b],
-        "ledger_consistency": "MATCHED" if matched else ("DIFFERENT" if a["height"] is not None and b["height"] is not None else "UNKNOWN"),
-        "connected": bool(a["peer_online"] and b["peer_online"] and orderer_online),
+        "orderer": {"addr": nodes[0]["addr"], "online": orderer_online, "nodes": nodes, "nodes_up": up, "nodes_total": len(nodes), "quorum_needed": quorum},
+        "orgs": orgs,
+        "endorsement": {"hospitals_total": len(orgs), "hospitals_up": peers_up, "needed_per_write": k},
+        "ledger_consistency": "MATCHED" if matched else ("DIFFERENT" if len(heights) > 1 else "UNKNOWN"),
+        "connected": bool(peers_up >= k and orderer_online),
         "checked_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
 
@@ -242,7 +279,7 @@ def submit_audit(actor, description):
     r = invoke("A", "RecordEvent", "DASHBOARD_AUDIT", json.dumps(payload, sort_keys=True))
     p = r.get("payload") or {}
     return {"success": True, "transaction_id": p.get("txId"), "function": "RecordEvent", "channel": _common()["channel"],
-            "chaincode": _common()["cc"], "endorsing_peers": [_org("A")["addr"], _org("B")["addr"]],
+            "chaincode": _common()["cc"], "endorsing_peers": [_org(x)["addr"] for x in _signers("A")],
             "message": "Fabric accepted the invoke and the CLI completed its event wait.", "_chaincode_payload": p}
 
 
@@ -268,13 +305,13 @@ def cross_hospital_request(patient_id, record_id, from_org="B"):
             "message": "Access granted by the current on-chain patient consent." if p.get("allowed") else "Access denied by the chaincode (still recorded on the ledger)."}
 
 
-def create_record(patient_id, record_id, cid, sha256_hex):
-    r = invoke("A", "CreateMedicalRecord", patient_id, record_id, cid, "sha256:" + sha256_hex)
+def create_record(patient_id, record_id, cid, sha256_hex, from_org="A"):
+    r = invoke(from_org, "CreateMedicalRecord", patient_id, record_id, cid, "sha256:" + sha256_hex)
     return dict(r.get("payload") or {}, txId=r.get("tx_id"))
 
 
-def register_patient(patient_id, hospitals_json="[]"):
-    return invoke("A", "RegisterPatient", patient_id, hospitals_json)
+def register_patient(patient_id, hospitals_json="[]", home_org="A"):
+    return invoke(home_org, "RegisterPatient", patient_id, hospitals_json)
 
 
 def tx_id_of(payload):

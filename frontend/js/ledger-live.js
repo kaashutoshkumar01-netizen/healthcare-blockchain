@@ -69,7 +69,7 @@ const j=async (p,retried=false)=>{
   if(!r.ok)throw new Error(p+" "+r.status);
   return r.json();
 };
-const hhmmss=t=>new Date(t*1000).toISOString().slice(11,19);
+const hhmmss=t=>new Date(t*1000).toISOString().replace("T"," ").slice(0,19);
 const ago=t=>{const s=Math.max(0,Math.round(Date.now()/1000-t));return s<60?s+"s ago":s<3600?Math.round(s/60)+" min ago":Math.round(s/3600)+" h ago"};
 const hs=(h)=>`<span class="zero">${h.slice(0,2)}</span>${h.slice(2,12)}…`;
 

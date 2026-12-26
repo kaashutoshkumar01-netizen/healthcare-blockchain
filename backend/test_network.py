@@ -127,6 +127,15 @@ def fake_remote_get(url, path):
 
 network.remote_get = fake_remote_get
 
+# Resolve example.com offline (the peer-URL guard does real DNS otherwise); every other host still resolves for real.
+import socket
+_real_gai = socket.getaddrinfo
+def _gai(host, *a, **k):
+    if host == "example.com":
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
+    return _real_gai(host, *a, **k)
+socket.getaddrinfo = _gai
+
 # Register a peer and pin its public key.
 r = client.post(
     "/admin/peers",

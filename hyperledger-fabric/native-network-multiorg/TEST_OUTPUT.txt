@@ -1,0 +1,22 @@
+== 5 real peers (one per hospital) + 3 Raft orderers; a write needs 3 hospitals:  Version: v2.5.10
+  PASS  write endorsed by 3 hospitals is committed
+  PASS  write endorsed by only 2 hospital(s) is REJECTED
+  PASS  HospitalE's own peer returns what HospitalA's client wrote
+  PASS  the rejected write left no trace
+  PASS  HospitalA writes a record
+  PASS  HospitalE before consent: allowed=false
+  PASS  patient grants HospitalE
+  PASS  HospitalE after consent: allowed=true, sees cid and hash
+  PASS  patient revokes HospitalE
+  PASS  HospitalE denied again after revoke
+  PASS  all 5 peers hold the same number of blocks (41)
+  PASS  with 2 hospital peer(s) DOWN the remaining 3 still commit writes
+  PASS  with one more hospital down (fewer than 3 up) writes are refused
+  PASS  after the peers restart, writes work again
+  PASS  restarted peers caught up to the same height (44)
+  PASS  orderer node 1 DOWN: the other 2 elect a leader and writes still commit
+  PASS  only 1 of 3 orderer nodes left (no Raft majority): writes are refused
+  PASS  orderer nodes restarted: writes work again
+  PASS  all peers still agree on the height (46)
+
+RESULT: 19 passed, 0 failed

@@ -13,6 +13,8 @@ services:
       APP_ENV: production        # hides /docs, /redoc, /openapi.json
       FORCE_HTTPS: "1"           # redirect http -> https and send HSTS (needs X-Forwarded-Proto from the proxy; Caddy sets it)
       APP_BASE_URL: https://app.example.com
+      # REPLAY_STRICT: "1"          # make nonce + timestamp mandatory on grant/revoke/emergency (the web app already sends them)
+      # ONCHAIN_RPC_URL: https://...  # enables /ledger/onchain/verify/{index}
       # CORS_ORIGINS / SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM: set these for real use
     volumes:
       - hb_data:/data

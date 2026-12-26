@@ -7,7 +7,7 @@
 Reads DATABASE_URL (sqlite:///path) and LEDGER_DB like the app. Uses SQLite's own online backup, so it is safe while the
 app is running. With --encrypt each file is encrypted with Fernet using the BACKUP_KEY environment variable
 (health data must not sit unencrypted on a backup disk). The ledger signing key file is NOT copied: keep it in your
-secret store (see BACKUP_AND_KEYS.md); a backup that holds both the data and the key defeats the point of the key.
+secret store (see docs/BACKUP_AND_KEYS.md); a backup that holds both the data and the key defeats the point of the key.
 Verify: opens each copy, runs PRAGMA integrity_check, and for the ledger re-checks every hash link.
 """
 import argparse, glob, hashlib, json, os, shutil, sqlite3, sys, tempfile, time
