@@ -1,0 +1,127 @@
+Organizations:
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: crypto/ordererOrganizations/example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('OrdererMSP.member')"}
+      Writers: {Type: Signature, Rule: "OR('OrdererMSP.member')"}
+      Admins: {Type: Signature, Rule: "OR('OrdererMSP.admin')"}
+    OrdererEndpoints: ["localhost:7050", "localhost:7060", "localhost:7070"]
+  - &HospitalA
+    Name: HospitalAMSP
+    ID: HospitalAMSP
+    MSPDir: crypto/peerOrganizations/hospitala.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalAMSP.admin','HospitalAMSP.peer','HospitalAMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalAMSP.admin','HospitalAMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalAMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalAMSP.peer')"}
+  - &HospitalB
+    Name: HospitalBMSP
+    ID: HospitalBMSP
+    MSPDir: crypto/peerOrganizations/hospitalb.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalBMSP.admin','HospitalBMSP.peer','HospitalBMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalBMSP.admin','HospitalBMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalBMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalBMSP.peer')"}
+  - &HospitalC
+    Name: HospitalCMSP
+    ID: HospitalCMSP
+    MSPDir: crypto/peerOrganizations/hospitalc.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalCMSP.admin','HospitalCMSP.peer','HospitalCMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalCMSP.admin','HospitalCMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalCMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalCMSP.peer')"}
+  - &HospitalD
+    Name: HospitalDMSP
+    ID: HospitalDMSP
+    MSPDir: crypto/peerOrganizations/hospitald.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalDMSP.admin','HospitalDMSP.peer','HospitalDMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalDMSP.admin','HospitalDMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalDMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalDMSP.peer')"}
+  - &HospitalE
+    Name: HospitalEMSP
+    ID: HospitalEMSP
+    MSPDir: crypto/peerOrganizations/hospitale.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalEMSP.admin','HospitalEMSP.peer','HospitalEMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalEMSP.admin','HospitalEMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalEMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalEMSP.peer')"}
+  - &HospitalF
+    Name: HospitalFMSP
+    ID: HospitalFMSP
+    MSPDir: crypto/peerOrganizations/hospitalf.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalFMSP.admin','HospitalFMSP.peer','HospitalFMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalFMSP.admin','HospitalFMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalFMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalFMSP.peer')"}
+  - &HospitalG
+    Name: HospitalGMSP
+    ID: HospitalGMSP
+    MSPDir: crypto/peerOrganizations/hospitalg.example.com/msp
+    Policies:
+      Readers: {Type: Signature, Rule: "OR('HospitalGMSP.admin','HospitalGMSP.peer','HospitalGMSP.client')"}
+      Writers: {Type: Signature, Rule: "OR('HospitalGMSP.admin','HospitalGMSP.client')"}
+      Admins: {Type: Signature, Rule: "OR('HospitalGMSP.admin')"}
+      Endorsement: {Type: Signature, Rule: "OR('HospitalGMSP.peer')"}
+Capabilities:
+  Channel: &ChannelCapabilities {V2_0: true}
+  Orderer: &OrdererCapabilities {V2_0: true}
+  Application: &ApplicationCapabilities {V2_5: true}
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers: {Type: ImplicitMeta, Rule: "ANY Readers"}
+    Writers: {Type: ImplicitMeta, Rule: "ANY Writers"}
+    Admins: {Type: ImplicitMeta, Rule: "ANY Admins"}
+    LifecycleEndorsement: {Type: ImplicitMeta, Rule: "ANY Endorsement"}
+    Endorsement: {Type: ImplicitMeta, Rule: "ANY Endorsement"}
+  Capabilities: *ApplicationCapabilities
+Orderer: &OrdererDefaults
+  Addresses: ["localhost:7050", "localhost:7060", "localhost:7070"]
+  BatchTimeout: 500ms
+  BatchSize: {MaxMessageCount: 10, AbsoluteMaxBytes: 99 MB, PreferredMaxBytes: 512 KB}
+  OrdererType: etcdraft
+  EtcdRaft:
+    Consenters:
+      - Host: localhost
+        Port: 7050
+        ClientTLSCert: crypto/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+        ServerTLSCert: crypto/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+      - Host: localhost
+        Port: 7060
+        ClientTLSCert: crypto/ordererOrganizations/example.com/orderers/orderer2.example.com/tls/server.crt
+        ServerTLSCert: crypto/ordererOrganizations/example.com/orderers/orderer2.example.com/tls/server.crt
+      - Host: localhost
+        Port: 7070
+        ClientTLSCert: crypto/ordererOrganizations/example.com/orderers/orderer3.example.com/tls/server.crt
+        ServerTLSCert: crypto/ordererOrganizations/example.com/orderers/orderer3.example.com/tls/server.crt
+  Organizations:
+  Policies:
+    Readers: {Type: ImplicitMeta, Rule: "ANY Readers"}
+    Writers: {Type: ImplicitMeta, Rule: "ANY Writers"}
+    Admins: {Type: ImplicitMeta, Rule: "MAJORITY Admins"}
+    BlockValidation: {Type: ImplicitMeta, Rule: "ANY Writers"}
+  Capabilities: *OrdererCapabilities
+Channel: &ChannelDefaults
+  Policies:
+    Readers: {Type: ImplicitMeta, Rule: "ANY Readers"}
+    Writers: {Type: ImplicitMeta, Rule: "ANY Writers"}
+    Admins: {Type: ImplicitMeta, Rule: "MAJORITY Admins"}
+  Capabilities: *ChannelCapabilities
+Profiles:
+  HealthChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations: [*OrdererOrg]
+    Application:
+      <<: *ApplicationDefaults
+      Organizations: [*HospitalA, *HospitalB, *HospitalC, *HospitalD, *HospitalE, *HospitalF, *HospitalG]
