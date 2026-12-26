@@ -1,0 +1,14 @@
+[Unit]
+Description=Healthcare IPFS Storage Service
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash -lc 'state=$(/usr/bin/docker inspect -f "{{.State.Status}}" healthcare-ipfs) || exit 1; if [ "$state" != "running" ]; then /usr/bin/docker start healthcare-ipfs; fi'
+ExecStartPost=/bin/bash -lc 'for i in {1..30}; do /usr/bin/curl -fsS -X POST http://127.0.0.1:5001/api/v0/version >/dev/null && exit 0; sleep 2; done; exit 1'
+
+[Install]
+WantedBy=multi-user.target

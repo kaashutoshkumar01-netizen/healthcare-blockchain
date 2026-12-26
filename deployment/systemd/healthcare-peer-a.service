@@ -1,0 +1,17 @@
+[Unit]
+Description=Healthcare Fabric Hospital A Peer
+Requires=healthcare-orderer.service
+After=healthcare-orderer.service
+
+[Service]
+Type=simple
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain
+Environment=HOME=/home/ashu
+ExecStart=/home/ashu/fabric-2org-recovery-test/start-peer-a-fixed.sh
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

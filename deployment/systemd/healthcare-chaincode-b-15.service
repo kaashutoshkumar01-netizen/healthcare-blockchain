@@ -1,0 +1,17 @@
+[Unit]
+Description=Healthcare Fabric v1.5 Chaincode Hospital B
+Requires=healthcare-peer-b.service
+After=healthcare-peer-b.service
+
+[Service]
+Type=simple
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain/hyperledger-fabric/native-network-2org/work/upgrade-1.5/runtime-b
+Environment=HOME=/home/ashu
+Environment=CHAINCODE_ID=healthcare_b_1.5:4c132e90c8150d425ad0ec664486274b0222cfcfa0d1af5471b6f5a8e53ad548
+ExecStart=/home/ashu/healthcare-blockchain/hyperledger-fabric/native-network-2org/work/upgrade-1.5/runtime-b/node_modules/.bin/fabric-chaincode-node server --chaincode-address=127.0.0.1:10498 --chaincode-id=healthcare_b_1.5:4c132e90c8150d425ad0ec664486274b0222cfcfa0d1af5471b6f5a8e53ad548
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Healthcare Hardhat 3-node cluster and gateway
+After=network.target
+
+[Service]
+Type=oneshot
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain/hardhat-ledger
+ExecStart=/usr/local/sbin/healthcare-hardhat-start
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

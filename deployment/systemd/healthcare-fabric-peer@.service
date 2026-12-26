@@ -1,0 +1,22 @@
+[Unit]
+Description=Healthcare 7-org Fabric Hospital %i Peer
+After=network-online.target healthcare-fabric-orderer@0.service healthcare-fabric-orderer@1.service healthcare-fabric-orderer@2.service
+Wants=network-online.target
+
+[Service]
+Type=forking
+Environment=WORK=/home/ashu/fab
+Environment=NORGS=7
+Environment=NORDERERS=3
+Environment=POLICY_K=4
+Environment=FABRIC_VERSION=2.5.10
+PIDFile=/home/ashu/fab/peer_%i.pid
+ExecStart=/bin/bash /home/ashu/healthcare-blockchain/hyperledger-fabric/native-network-multiorg/peer_ctl.sh start %i
+ExecStop=/bin/bash /home/ashu/healthcare-blockchain/hyperledger-fabric/native-network-multiorg/peer_ctl.sh stop %i
+TimeoutStartSec=60
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=healthcare-fabric-7org.target

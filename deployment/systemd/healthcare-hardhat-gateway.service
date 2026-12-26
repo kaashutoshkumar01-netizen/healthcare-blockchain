@@ -1,0 +1,19 @@
+[Unit]
+Description=Healthcare Hardhat Gateway
+Requires=healthcare-hardhat-nodes.service
+After=healthcare-hardhat-nodes.service network.target
+
+[Service]
+Type=simple
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain/hardhat-ledger/multinode
+Environment=HH_GATEWAY_PORT=8600
+Environment=HH_BASE_PORT=18545
+Environment=HH_NODE_COUNT=3
+Environment=HH_QUORUM=3
+ExecStart=/usr/bin/node /home/ashu/healthcare-blockchain/hardhat-ledger/multinode/gateway.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

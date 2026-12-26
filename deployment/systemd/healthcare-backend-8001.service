@@ -1,0 +1,18 @@
+[Unit]
+Description=Healthcare Blockchain Dashboard Backend
+Wants=healthcare-peer-a.service healthcare-peer-b.service healthcare-chaincode-a.service healthcare-chaincode-b.service
+After=network-online.target healthcare-peer-a.service healthcare-peer-b.service healthcare-chaincode-a.service healthcare-chaincode-b.service docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain/backend
+Environment=HOME=/home/ashu
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ashu/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

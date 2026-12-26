@@ -1,0 +1,13 @@
+[Unit]
+Description=Healthcare Hyperledger Fabric 7 Hospital Network
+Requires=healthcare-fabric-orderer@0.service healthcare-fabric-orderer@1.service healthcare-fabric-orderer@2.service
+Requires=healthcare-fabric-peer@a.service healthcare-fabric-peer@b.service healthcare-fabric-peer@c.service healthcare-fabric-peer@d.service healthcare-fabric-peer@e.service healthcare-fabric-peer@f.service healthcare-fabric-peer@g.service
+Requires=healthcare-fabric-chaincode@a.service healthcare-fabric-chaincode@b.service healthcare-fabric-chaincode@c.service healthcare-fabric-chaincode@d.service healthcare-fabric-chaincode@e.service healthcare-fabric-chaincode@f.service healthcare-fabric-chaincode@g.service
+After=healthcare-fabric-orderer@0.service healthcare-fabric-orderer@1.service healthcare-fabric-orderer@2.service
+After=healthcare-fabric-peer@a.service healthcare-fabric-peer@b.service healthcare-fabric-peer@c.service healthcare-fabric-peer@d.service healthcare-fabric-peer@e.service healthcare-fabric-peer@f.service healthcare-fabric-peer@g.service
+After=healthcare-fabric-chaincode@a.service healthcare-fabric-chaincode@b.service healthcare-fabric-chaincode@c.service healthcare-fabric-chaincode@d.service healthcare-fabric-chaincode@e.service healthcare-fabric-chaincode@f.service healthcare-fabric-chaincode@g.service
+Wants=network-online.target
+After=network-online.target
+
+[Install]
+WantedBy=multi-user.target

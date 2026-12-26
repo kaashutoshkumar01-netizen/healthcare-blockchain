@@ -1,0 +1,19 @@
+[Unit]
+Description=Healthcare Fabric Orderer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain
+Environment=HOME=/home/ashu
+Environment=FABRIC_CFG_PATH=/home/ashu/fabric-2org-recovery-test/orderer-runtime-config
+Environment=PATH=/home/ashu/healthcare-blockchain/hyperledger-fabric/native-network-2org/work/fabric/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/ashu/healthcare-blockchain/hyperledger-fabric/native-network-2org/work/fabric/bin/orderer
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

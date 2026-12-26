@@ -1,0 +1,17 @@
+[Unit]
+Description=Healthcare Fabric v1.5 Chaincode Hospital A
+Requires=healthcare-peer-a.service
+After=healthcare-peer-a.service
+
+[Service]
+Type=simple
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain/hyperledger-fabric/native-network-2org/work/upgrade-1.5/runtime-a
+Environment=HOME=/home/ashu
+Environment=CHAINCODE_ID=healthcare_a_1.5:f61018a4bb6c14728832b53bc20a07bdde659dfc6bf152b8be38859c01a7b9cb
+ExecStart=/home/ashu/healthcare-blockchain/hyperledger-fabric/native-network-2org/work/upgrade-1.5/runtime-a/node_modules/.bin/fabric-chaincode-node server --chaincode-address=127.0.0.1:10499 --chaincode-id=healthcare_a_1.5:f61018a4bb6c14728832b53bc20a07bdde659dfc6bf152b8be38859c01a7b9cb
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

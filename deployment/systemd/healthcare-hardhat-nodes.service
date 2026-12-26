@@ -1,0 +1,16 @@
+[Unit]
+Description=Healthcare Hardhat 3-node network
+After=network.target
+
+[Service]
+Type=simple
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain/hardhat-ledger
+ExecStart=/usr/local/bin/healthcare-hardhat-nodes.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=240
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

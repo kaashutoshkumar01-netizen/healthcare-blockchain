@@ -1,0 +1,22 @@
+[Unit]
+Description=Healthcare 7-org Fabric Hospital %i Chaincode Server
+After=healthcare-fabric-peer@%i.service
+Requires=healthcare-fabric-peer@%i.service
+
+[Service]
+Type=forking
+Environment=WORK=/home/ashu/fab
+Environment=NORGS=7
+Environment=NORDERERS=3
+Environment=POLICY_K=4
+Environment=FABRIC_VERSION=2.5.10
+PIDFile=/home/ashu/fab/cc_%i.pid
+ExecStart=/usr/local/sbin/healthcare-fabric-7org-chaincode-start %i
+ExecStop=/usr/local/sbin/healthcare-fabric-7org-chaincode-stop %i
+TimeoutStartSec=60
+TimeoutStopSec=20
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=healthcare-fabric-7org.target

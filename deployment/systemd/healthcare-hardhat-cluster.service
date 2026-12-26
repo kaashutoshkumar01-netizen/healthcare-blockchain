@@ -1,0 +1,14 @@
+[Unit]
+Description=Healthcare Hardhat Three Node Cluster
+After=network.target
+
+[Service]
+Type=oneshot
+User=ashu
+WorkingDirectory=/home/ashu/healthcare-blockchain/hardhat-ledger
+ExecStart=/usr/bin/node multinode/cluster.js start 3
+ExecStop=/usr/bin/node multinode/cluster.js stop
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
